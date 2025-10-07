@@ -11,6 +11,7 @@ struct GameDayView: View {
     @State private var showingGameOverview = false
     @State private var shouldDeleteGame = false
     @State private var showingResyncTimerSheet = false
+    @State private var showingDeleteConfirmation = false
 
     @Environment(\.dismiss) private var dismiss
 
@@ -59,7 +60,8 @@ struct GameDayView: View {
                     showingGameEditor: $showingGameEditor,
                     showingGameOverview: $showingGameOverview,
                     shouldDeleteGame: $shouldDeleteGame,
-                    showingResyncTimerSheet: $showingResyncTimerSheet
+                    showingResyncTimerSheet: $showingResyncTimerSheet,
+                    showingDeleteConfirmation: $showingDeleteConfirmation
                 )
             }
             .onChange(of: game) {
@@ -83,6 +85,16 @@ struct GameDayView: View {
                 .presentationDetents([.height(360), .medium])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(16)
+            }
+            .alert("Delete Game?", isPresented: $showingDeleteConfirmation) {
+                Button("Delete", role: .destructive) {
+                    session.endLiveActivity()
+                    shouldDeleteGame = true
+                    dismiss()
+                }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                Text("This action cannot be undone.")
             }
             .onDisappear {
                 session.endLiveActivity()
@@ -213,6 +225,7 @@ private struct GameDayToolbar: ToolbarContent {
     @Binding var showingGameOverview: Bool
     @Binding var shouldDeleteGame: Bool
     @Binding var showingResyncTimerSheet: Bool
+    @Binding var showingDeleteConfirmation: Bool
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
@@ -233,9 +246,7 @@ private struct GameDayToolbar: ToolbarContent {
                     showingGameEditor = true
                 }
                 Button(role: .destructive) {
-                    session.endLiveActivity()
-                    shouldDeleteGame = true
-                    dismiss()
+                    showingDeleteConfirmation = true
                 } label: {
                     Label("Delete Game", systemImage: "trash")
                 }

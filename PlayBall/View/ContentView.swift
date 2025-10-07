@@ -22,6 +22,7 @@ struct ContentView: View {
     @State private var showingEditTeam = false
     @State private var showingTeamCreation = false
     @State private var showingOverview = false
+    @State private var showingDeleteConfirmation = false
 
     // Persist last selected team
     @AppStorage("lastSelectedTeamID") private var lastSelectedTeamID: String = ""
@@ -93,7 +94,7 @@ struct ContentView: View {
                         Menu {
                             Button("Edit Team", systemImage: "pencil") { showingEditTeam = true }
                             Button(role: .destructive) {
-                                deleteCurrentTeam()
+                                showingDeleteConfirmation = true
                             } label: {
                                 Label("Delete Team", systemImage: "trash")
                             }
@@ -157,6 +158,14 @@ struct ContentView: View {
                     lastSelectedTeamID: $lastSelectedTeamID,
                     showingTeamCreation: $showingTeamCreation
                 )
+            }
+            .alert("Delete Team?", isPresented: $showingDeleteConfirmation) {
+                Button("Delete", role: .destructive) {
+                    deleteCurrentTeam()
+                }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                Text("This action cannot be undone.")
             }
         }
         .environment(\.teamTheme, currentTheme)
