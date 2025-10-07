@@ -41,6 +41,11 @@ struct SelectedTeamView: View {
 
 struct GamesSection: View {
     var games: [Game]
+    
+    private var sortedGames: [Game] {
+        games.sorted { $0.date < $1.date }
+    }
+    
     var addNewGame: () -> Void
     var destination: (Game) -> AnyView
 
@@ -54,31 +59,15 @@ struct GamesSection: View {
     private var maxVisibleRows: CGFloat {
         // Base target: 40% of screen height for the list area
         let screenHeight = UIScreen.main.bounds.height
-        var targetHeight = screenHeight * 0.40
+        let targetHeight = screenHeight * 0.40
 
-        // Adjust for Dynamic Type: larger text -> fewer rows
-        switch dynamicTypeSize {
-        case .xSmall, .small, .medium: break
-        case .large: targetHeight *= 0.95
-        case .xLarge: targetHeight *= 0.9
-        case .xxLarge: targetHeight *= 0.85
-        case .xxxLarge: targetHeight *= 0.8
-        case .accessibility1: targetHeight *= 0.75
-        case .accessibility2: targetHeight *= 0.7
-        case .accessibility3: targetHeight *= 0.65
-        case .accessibility4: targetHeight *= 0.6
-        case .accessibility5: targetHeight *= 0.55
-        @unknown default: break
-        }
-
-        // Convert to rows using the measured row height; add 0.5 to hint scrollability
         let rows = max(targetHeight / max(rowHeight, 1), 1)
         return rows + 0.5
     }
 
     private var computedMaxHeight: CGFloat? {
-        if games.isEmpty { return rowHeight } // compact empty state
-        let visibleRows = min(CGFloat(games.count), maxVisibleRows)
+        if sortedGames.isEmpty { return rowHeight } // compact empty state
+        let visibleRows = min(CGFloat(sortedGames.count), maxVisibleRows)
         return visibleRows * rowHeight
     }
 
@@ -91,11 +80,11 @@ struct GamesSection: View {
         ) {
             ScrollView {
                 VStack(spacing: 0) {
-                    if games.isEmpty {
+                    if sortedGames.isEmpty {
                         Text("No games yet.")
                             .padding(.vertical, 8)
                     } else {
-                        ForEach(games) { game in
+                        ForEach(sortedGames) { game in
                             NavigationLink {
                                 destination(game)
                             } label: {
