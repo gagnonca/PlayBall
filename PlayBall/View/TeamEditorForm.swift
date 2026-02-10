@@ -67,8 +67,6 @@ struct TeamEditorForm: View {
     let onSave: () -> Void
     let onCancel: () -> Void
     let onDelete: (() -> Void)?
-    
-    @State private var showingEmojiPicker = false
 
     var body: some View {
         NavigationStack {
@@ -79,7 +77,7 @@ struct TeamEditorForm: View {
                 VStack {
                     ScrollView {
                         VStack(spacing: 12) {
-                            TeamNameSection(teamName: $team.name, mascotEmoji: $team.mascotEmoji)
+                            TeamNameSection(teamName: $team.name, mascotEmoji: $team.mascotEmoji, teamID: team.id)
                             TeamColorPickerSection(homeColor: $homeColor, awayColor: $awayColor)
                             AddPlayerSection(
                                 newPlayerName: $newPlayerName,
@@ -122,9 +120,6 @@ struct TeamEditorForm: View {
                     awayColor = Color(hex: c.awayHex)
                 }
             }
-            .sheet(isPresented: $showingEmojiPicker) {
-                EmojiPickerView(selection: $team.mascotEmoji)
-            }
         }
     }
 
@@ -144,8 +139,10 @@ struct TeamEditorForm: View {
 struct TeamNameSection: View {
     @Binding var teamName: String
     @Binding var mascotEmoji: String?
+    var teamID: UUID
     @FocusState private var isFocused: Bool
     @State private var showingEmojiPicker = false
+    @State private var mascotImageVersion = 0
 
     var body: some View {
         GlassCard(title: "Team Name", sfSymbol: "figure.run") {
@@ -155,32 +152,47 @@ struct TeamNameSection: View {
                     .textInputAutocapitalization(.words)
                     .foregroundStyle(.primary)
                     .focused($isFocused)
-                
-                //
-                // UNCOMMENT LATER IF I WANT TO ADD THIS
-                //
-//                Button {
-//                    isFocused = false
-//                    showingEmojiPicker = true
-//                } label: {
-//                    ZStack {
-//                        Circle()
-//                            .fill(.ultraThinMaterial)
-//                            .frame(width: 52, height: 52)
-//                            .overlay(Circle().strokeBorder(.white.opacity(0.2)))
-//                            .shadow(radius: 2)
-//                        Text(mascotEmoji ?? "🙂")
-//                            .font(.system(size: 28))
-//                            .accessibilityHidden(true)
-//                    }
-//                }
-//                .buttonStyle(.plain)
-//                .accessibilityLabel("Choose mascot emoji")
+
+                Button {
+                    isFocused = false
+                    showingEmojiPicker = true
+                } label: {
+                    ZStack {
+                        Circle()
+                            .fill(.ultraThinMaterial)
+                            .frame(width: 52, height: 52)
+                            .overlay(Circle().strokeBorder(.white.opacity(0.2)))
+                            .shadow(radius: 2)
+                        TeamMascotView(teamID: teamID, emoji: mascotEmoji, size: 44)
+                            .id(mascotImageVersion)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Choose mascot emoji")
+                .contextMenu {
+                    if MascotImageStore.shared.hasImage(for: teamID) {
+                        Button(role: .destructive) {
+                            MascotImageStore.shared.deleteImage(for: teamID)
+                            mascotImageVersion += 1
+                        } label: {
+                            Label("Remove AI Mascot", systemImage: "trash")
+                        }
+                    }
+                }
             }
             .onAppear { isFocused = true }
         }
         .sheet(isPresented: $showingEmojiPicker) {
-            EmojiPickerView(selection: $mascotEmoji)
+            EmojiPickerView(
+                selection: $mascotEmoji,
+                teamName: teamName,
+                teamID: teamID,
+                onMascotImageGenerated: { url in
+                    MascotImageStore.shared.saveImage(from: url, for: teamID)
+                    mascotImageVersion += 1
+                }
+            )
         }
     }
 }

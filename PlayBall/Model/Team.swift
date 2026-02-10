@@ -123,6 +123,8 @@ class Team: Identifiable, Codable {
         // Remove training dismissed flag
         let dismissedKey = "trainingDismissed_\(id.uuidString)"
         UserDefaults.standard.removeObject(forKey: dismissedKey)
+        // Remove mascot image
+        MascotImageStore.shared.deleteImage(for: id)
     }
 }
 

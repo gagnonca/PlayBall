@@ -33,6 +33,7 @@ class Coach {
     }
         
     func deleteTeam(_ team: Team) {
+        team.cleanup()
         teams.removeAll { $0.id == team.id }
         saveTeamsToJson()
     }

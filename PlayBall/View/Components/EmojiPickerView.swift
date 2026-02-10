@@ -9,10 +9,26 @@
 // EmojiPickerView.swift
 
 import SwiftUI
+import FoundationModels
+import ImagePlayground
+
+@Generable
+struct EmojiSuggestions {
+    @Guide(description: "Single emoji characters that could be a mascot for a youth sports team")
+    @Guide(.count(8))
+    var emojis: [String]
+}
 
 struct EmojiPickerView: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var selection: String?
+    var teamName: String = ""
+    var teamID: UUID? = nil
+    var onMascotImageGenerated: ((URL) -> Void)? = nil
+
+    @State private var suggestions: [String] = []
+    @State private var isLoadingSuggestions = false
+    @State private var showingImagePlayground = false
 
     // Persist simple "recents" list as a single string (🔹-delimited)
     @AppStorage("emojiPickerRecents") private var recentStorage: String = ""
@@ -32,6 +48,20 @@ struct EmojiPickerView: View {
             VStack(spacing: 0) {
                 // Live preview like iMessage
                 previewHeader
+
+                // AI Mascot generation
+                if teamID != nil {
+                    aiMascotRow
+                        .padding(.vertical, 8)
+                        .background(.thinMaterial)
+                }
+
+                // AI Suggestions
+                if !suggestions.isEmpty || isLoadingSuggestions {
+                    suggestionsRow
+                        .padding(.vertical, 8)
+                        .background(.thinMaterial)
+                }
 
                 // Recents
                 if !recents.isEmpty {
@@ -108,6 +138,29 @@ struct EmojiPickerView: View {
                     }
                 }
             }
+            .task {
+                guard !teamName.isEmpty else { return }
+                guard SystemLanguageModel.default.availability == .available else { return }
+                isLoadingSuggestions = true
+                do {
+                    let session = LanguageModelSession()
+                    let result = try await session.respond(
+                        to: "Suggest 8 emoji mascots for a youth sports team called '\(teamName)'",
+                        generating: EmojiSuggestions.self
+                    )
+                    suggestions = result.content.emojis
+                } catch {
+                    // Model unavailable or failed — silently skip suggestions
+                }
+                isLoadingSuggestions = false
+            }
+            .imagePlaygroundSheet(
+                isPresented: $showingImagePlayground,
+                concepts: [.text("\(teamName) sports team mascot")]
+            ) { url in
+                onMascotImageGenerated?(url)
+                dismiss()
+            }
         }
     }
 
@@ -127,8 +180,12 @@ struct EmojiPickerView: View {
                         .fill(.regularMaterial)
                         .frame(width: 72, height: 72)
                         .overlay(Circle().strokeBorder(.white.opacity(0.15)))
-                    Text(selection ?? "🙂")
-                        .font(.system(size: 36))
+                    if let teamID {
+                        TeamMascotView(teamID: teamID, emoji: selection, size: 56)
+                    } else {
+                        Text(selection ?? "🙂")
+                            .font(.system(size: 36))
+                    }
                 }
                 VStack(alignment: .leading) {
                     Text("Mascot")
@@ -137,6 +194,55 @@ struct EmojiPickerView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
+            }
+            .padding(.horizontal)
+        }
+    }
+
+    private var aiMascotRow: some View {
+        Button {
+            showingImagePlayground = true
+        } label: {
+            HStack {
+                Label("Create AI Mascot Image", systemImage: "wand.and.stars")
+                    .font(.subheadline.weight(.medium))
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var suggestionsRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                Text("Suggested for \(teamName)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.trailing, 6)
+
+                if isLoadingSuggestions {
+                    ProgressView()
+                        .controlSize(.small)
+                } else {
+                    ForEach(suggestions, id: \.self) { emoji in
+                        Button {
+                            selection = emoji
+                            pushToRecents(emoji)
+                        } label: {
+                            Text(emoji)
+                                .font(.system(size: 24))
+                                .frame(width: 36, height: 36)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 8).fill(.ultraThinMaterial)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
             }
             .padding(.horizontal)
         }
@@ -234,3 +340,4 @@ private enum Category: String, CaseIterable, Identifiable {
         }
     }
 }
+

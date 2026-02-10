@@ -38,11 +38,8 @@ struct TeamCard: View {
             // Content
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    if let emoji = team.mascotEmoji {
-                        Text(emoji)
-                            .font(.system(size: 48))
-                    }
-                    
+                    TeamMascotView(teamID: team.id, emoji: team.mascotEmoji, size: 48)
+
                     VStack(alignment: .leading, spacing: 4) {
                         Text(team.name)
                             .font(.title2.bold())
