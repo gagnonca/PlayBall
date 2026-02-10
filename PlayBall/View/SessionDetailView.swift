@@ -91,30 +91,30 @@ struct SessionDetailView: View {
                                 if let duration = session.summary.durationInMinutes {
                                     InfoPill(icon: "clock", text: "\(duration) min")
                                 }
-                                
-                                if let playerCount = session.summary.playerCountInt {
-                                    InfoPill(icon: "person.2", text: "\(playerCount) players")
+
+                                if let moment = session.summary.moment, !moment.isEmpty {
+                                    InfoPill(icon: "sportscourt", text: moment)
                                 }
                             }
-                            
+
                             // Session Info Card
                             VStack(alignment: .leading, spacing: 16) {
                                 Text("Session Info")
                                     .font(.title2.bold())
                                     .foregroundStyle(.white)
-                                
+
                                 HStack(spacing: 40) {
-                                    if let theme = session.summary.theme, !theme.isEmpty {
+                                    if let moment = session.summary.moment, !moment.isEmpty {
                                         VStack(alignment: .leading, spacing: 4) {
                                             Text("Moment")
                                                 .font(.subheadline)
                                                 .foregroundStyle(.white.opacity(0.7))
-                                            Text(theme)
+                                            Text(moment)
                                                 .font(.body)
                                                 .foregroundStyle(.white)
                                         }
                                     }
-                                    
+
                                     if let duration = session.summary.durationInMinutes {
                                         VStack(alignment: .leading, spacing: 4) {
                                             Text("Duration")

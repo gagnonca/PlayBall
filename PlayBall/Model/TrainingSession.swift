@@ -99,27 +99,25 @@ struct SessionSummary: Codable, Hashable {
     let title: String?
     let date: String? // "2026-02-10" or nil
     let duration: String? // String like "60", not a number
-    let playerCount: String? // String like "12", not a number
-    let theme: String?
-    let objective: String?
-    
+    let moment: String? // "Attacking" | "Defending" | "Transition to Attack" | "Transition to Defense"
+    let ageGroup: String?
+    let playerActions: [String]?
+    let keyQualities: [String]?
+    let notes: String?
+    let keywords: String?
+    let reflectionNotes: String?
+
     var durationInMinutes: Int? {
         guard let duration = duration else { return nil }
         return Int(duration)
-    }
-    
-    var playerCountInt: Int? {
-        guard let count = playerCount else { return nil }
-        return Int(count)
     }
 }
 
 struct SessionSection: Identifiable, Codable, Hashable {
     let id: String
-    let type: String // "Play", "Practice", or "Play" (PPP)
-    let title: String?
-    let duration: String? // String like "15"
-    let description: String?
+    let type: String // "Play" or "Practice"
+    let name: String?
+    let time: String? // String like "15"
     let objective: String?
     let organization: String?
     let notes: String?
@@ -128,17 +126,16 @@ struct SessionSection: Identifiable, Codable, Hashable {
     let guidedQA: String?
     let imageDataUrl: String?
     let variations: [SectionVariation]?
-    
+
     var durationInMinutes: Int? {
-        guard let duration = duration else { return nil }
-        return Int(duration)
+        guard let time = time else { return nil }
+        return Int(time)
     }
 }
 
 struct SectionVariation: Identifiable, Codable, Hashable {
     let id: String
-    let title: String?
-    let description: String?
+    let name: String?
     let objective: String?
     let organization: String?
     let notes: String?

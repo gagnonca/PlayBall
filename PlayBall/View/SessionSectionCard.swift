@@ -27,11 +27,11 @@ struct SessionSectionCard: View {
                                 .font(.title3.weight(.semibold))
                                 .foregroundStyle(.white)
 
-                            if let title = section.title, !title.isEmpty {
+                            if let name = section.name, !name.isEmpty {
                                 Text("·")
                                     .font(.title3.weight(.semibold))
                                     .foregroundStyle(.white.opacity(0.5))
-                                Text(title)
+                                Text(name)
                                     .font(.subheadline)
                                     .foregroundStyle(.white.opacity(0.8))
                             }
@@ -114,13 +114,6 @@ struct SessionSectionCard: View {
                     RoundedRectangle(cornerRadius: 12)
                         .fill(.white.opacity(0.08))
                 )
-            }
-
-            // Description (if separate from objective/organization)
-            if let description = section.description, !description.isEmpty {
-                Text(description)
-                    .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.9))
             }
 
             // Guided Q&A
@@ -254,8 +247,8 @@ struct VariationCard: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.9))
 
-            if let title = variation.title, !title.isEmpty {
-                Text(title)
+            if let name = variation.name, !name.isEmpty {
+                Text(name)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.white.opacity(0.85))
             }
@@ -265,43 +258,30 @@ struct VariationCard: View {
                 SessionImageView(dataUrl: imageDataUrl)
             }
 
-            // Objective & Organization in columns (like web version)
-            if (variation.objective != nil && !variation.objective!.isEmpty) ||
-               (variation.organization != nil && !variation.organization!.isEmpty) {
-                HStack(alignment: .top, spacing: 12) {
-                    if let objective = variation.objective, !objective.isEmpty {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Objective")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.white.opacity(0.7))
-                                .textCase(.uppercase)
-                            Text(objective)
-                                .font(.caption)
-                                .foregroundStyle(.white.opacity(0.8))
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-
-                    if let organization = variation.organization, !organization.isEmpty {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Organization")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.white.opacity(0.7))
-                                .textCase(.uppercase)
-                            Text(organization)
-                                .font(.caption)
-                                .foregroundStyle(.white.opacity(0.8))
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+            // Objective
+            if let objective = variation.objective, !objective.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Objective")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.7))
+                        .textCase(.uppercase)
+                    Text(objective)
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.8))
                 }
             }
 
-            // Description (if separate)
-            if let description = variation.description, !description.isEmpty {
-                Text(description)
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.8))
+            // Organization
+            if let organization = variation.organization, !organization.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Organization")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.7))
+                        .textCase(.uppercase)
+                    Text(organization)
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.8))
+                }
             }
 
             // Notes
