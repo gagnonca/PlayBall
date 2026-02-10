@@ -21,7 +21,7 @@ struct SelectedTeamView: View {
                     },
                     destination: { game in
                         AnyView(
-                            GameDayViewWrapper(gameID: game.id, team: $team)
+                            GameDayViewWrapperRedesigned(gameID: game.id, team: $team)
                         )
                     }
                 )

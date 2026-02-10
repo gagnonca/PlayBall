@@ -167,7 +167,7 @@ struct ImprovedGamesSection: View {
                     ForEach(upcomingGames) { game in
                         NavigationLink {
                             if let index = team.games.firstIndex(where: { $0.id == game.id }) {
-                                GameDayViewWrapper(gameID: game.id, team: $team)
+                                GameDayViewWrapperRedesigned(gameID: game.id, team: $team)
                             }
                         } label: {
                             GameRowCard(game: game, isPast: false)
@@ -202,7 +202,7 @@ struct ImprovedGamesSection: View {
                         ForEach(pastGames) { game in
                             NavigationLink {
                                 if let index = team.games.firstIndex(where: { $0.id == game.id }) {
-                                    GameDayViewWrapper(gameID: game.id, team: $team)
+                                    GameDayViewWrapperRedesigned(gameID: game.id, team: $team)
                                 }
                             } label: {
                                 GameRowCard(game: game, isPast: true)
