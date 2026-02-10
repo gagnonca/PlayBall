@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftUI
 import MijickTimer
 
 struct GameDayView: View {
@@ -12,6 +13,7 @@ struct GameDayView: View {
     @State private var shouldDeleteGame = false
     @State private var showingResyncTimerSheet = false
     @State private var showingDeleteConfirmation = false
+    @State private var showingFullPlan = false
 
     @Environment(\.dismiss) private var dismiss
 
@@ -25,34 +27,56 @@ struct GameDayView: View {
         ZStack {
             ColorGradient()
             
-            ScrollView {
-                VStack(spacing: 12) {
-                    GlassCard {
-                        VStack {
-                            Text(session.game.name)
-                                .font(.title.bold())
-                                .foregroundStyle(.primary)
+            VStack(spacing: 12) {
+                // Game header
+                GlassCard {
+                    VStack {
+                        Text(session.game.name)
+                            .font(.title.bold())
+                            .foregroundStyle(.primary)
 
-                            Text(session.game.date, style: .date)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .center)
+                        Text(session.game.date, style: .date)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                     }
-                    GameClockSection(
-                        clock: session.clockManager,
-                        numberOfPeriods: session.game.numberOfPeriods
-                    )
-                    OnFieldSection(state: session.substitutionState)
-                    if !session.substitutionState.nextPlayers.isEmpty {
-                        NextOnSection(state: session.substitutionState, clock: session.clockManager)
-                    }
-                    if !session.substitutionState.benchPlayers.isEmpty {
-                        BenchSection(state: session.substitutionState)
-                    }
+                    .frame(maxWidth: .infinity, alignment: .center)
+                }
+                
+                // Next Sub Countdown - prominent at top
+                if !session.substitutionState.nextPlayers.isEmpty {
+                    NextSubCountdownCard(clock: session.clockManager)
+                }
+                
+                // Next On Field preview
+                if !session.substitutionState.nextPlayers.isEmpty {
+                    NextOnFieldCard(state: session.substitutionState)
+                }
+                
+                Spacer()
+                
+                // Now Playing card at bottom
+                NowPlayingCard(
+                    clock: session.clockManager,
+                    state: session.substitutionState,
+                    numberOfPeriods: session.game.numberOfPeriods,
+                    onPlayPauseTap: { session.clockManager.togglePlayPause() }
+                )
+                
+                // Swipe up hint
+                VStack(spacing: 8) {
+                    Image(systemName: "chevron.up")
+                        .font(.caption)
+                        .foregroundStyle(.secondary.opacity(0.5))
+                    Text("Swipe up for full plan")
+                        .font(.caption)
+                        .foregroundStyle(.secondary.opacity(0.7))
+                }
+                .padding(.bottom, 8)
+                .onTapGesture {
+                    showingFullPlan = true
                 }
             }
-            .scrollDisabled(true)
+            .padding(.horizontal)
             .toolbar {
                 GameDayToolbar(
                     dismiss: dismiss,
@@ -72,6 +96,14 @@ struct GameDayView: View {
             }
             .sheet(isPresented: $showingGameOverview) {
                 GameOverviewView(plan: session.substitutionState.plan)
+            }
+            .sheet(isPresented: $showingFullPlan) {
+                FullSubstitutionPlanSheet(
+                    plan: session.substitutionState.plan,
+                    numberOfPeriods: session.game.numberOfPeriods
+                )
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
             }
             .sheet(isPresented: $showingResyncTimerSheet) {
                 TimerResyncSheet(
@@ -106,6 +138,255 @@ struct GameDayView: View {
         }
     }
 }
+
+// MARK: - New Card Components
+
+struct NextSubCountdownCard: View {
+    @ObservedObject var clock: GameClockManager
+    
+    var body: some View {
+        GlassCard {
+            VStack(spacing: 8) {
+                Text(clock.subRemainingSeconds.timeFormatted)
+                    .font(.system(size: 72, weight: .bold, design: .rounded))
+                    .foregroundStyle(.primary)
+                
+                Text("NEXT SUB IN")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .tracking(2)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 20)
+        }
+    }
+}
+
+struct NextOnFieldCard: View {
+    @ObservedObject var state: SubstitutionState
+    
+    var body: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Next On Field")
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                
+                if state.nextPlayers.isEmpty {
+                    Text("No more substitutions")
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.vertical, 8)
+                } else {
+                    FlowLayout(items: state.nextPlayers, spacing: 8) { player in
+                        PlayerPill(name: player.name, tint: player.tint)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+struct NowPlayingCard: View {
+    @ObservedObject var clock: GameClockManager
+    @ObservedObject var state: SubstitutionState
+    let numberOfPeriods: GameFormat
+    let onPlayPauseTap: () -> Void
+    
+    var body: some View {
+        GlassCard {
+            VStack(spacing: 16) {
+                // Header with quarter and time
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Q\(clock.currentQuarter == 0 ? 1 : clock.currentQuarter)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        
+                        HStack(spacing: 4) {
+                            Text(clock.elapsedSeconds.timeFormatted)
+                                .font(.title.bold())
+                                .foregroundStyle(.primary)
+                            
+                            Text("/")
+                                .font(.title2)
+                                .foregroundStyle(.secondary)
+                            
+                            Text(Int(clock.periodLength).timeFormatted)
+                                .font(.title2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    
+                    Spacer()
+                    
+                    // Play/Pause button
+                    Button(action: onPlayPauseTap) {
+                        Image(systemName: clock.isRunning ? "pause.circle.fill" : "play.circle.fill")
+                            .font(.system(size: 60))
+                            .foregroundStyle(.blue)
+                    }
+                    .disabled(clock.isGameOver)
+                }
+                
+                // Now Playing section
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Now Playing")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    
+                    if state.currentPlayers.isEmpty {
+                        Text("No players on field")
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .padding(.vertical, 8)
+                    } else {
+                        FlowLayout(items: state.currentPlayers, spacing: 8) { player in
+                            PlayerPill(name: player.name, tint: player.tint)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+}
+
+// MARK: - Full Plan Sheet
+
+struct FullSubstitutionPlanSheet: View {
+    let plan: SubstitutionPlan
+    let numberOfPeriods: GameFormat
+    
+    @Environment(\.teamTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    
+    var body: some View {
+        NavigationView {
+            ScrollView {
+                VStack(spacing: 0) {
+                    let quarterGroups = buildQuarterSegments()
+                    
+                    ForEach(Array(quarterGroups.keys).sorted(), id: \.self) { quarter in
+                        // Quarter header
+                        HStack {
+                            Text("Quarter \(quarter)")
+                                .font(.title3.bold())
+                                .foregroundStyle(.primary)
+                            Spacer()
+                        }
+                        .padding()
+                        .background(Color.primary.opacity(0.08))
+                        
+                        // Segments within quarter
+                        ForEach(Array(quarterGroups[quarter]!.enumerated()), id: \.offset) { idx, seg in
+                            VStack(spacing: 8) {
+                                HStack {
+                                    Text("\(timeString(seg.startInQuarter)) to \(timeString(seg.endInQuarter))")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                    Spacer()
+                                }
+                                
+                                FlowLayout(items: seg.players, spacing: 8) { player in
+                                    PlayerPill(name: player.name, tint: player.tint)
+                                }
+                            }
+                            .padding()
+                            .background(
+                                idx.isMultiple(of: 2)
+                                    ? Color.primary.opacity(0.04)
+                                    : Color.primary.opacity(0.02)
+                            )
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Substitution Plan")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                }
+            }
+        }
+    }
+    
+    private func buildQuarterSegments() -> [Int: [QuarterSegment]] {
+        var result: [Int: [QuarterSegment]] = [:]
+        
+        // Infer quarter length from the plan
+        let inferredQuarterLength: Int = {
+            let m = Mirror(reflecting: plan)
+            for c in m.children {
+                if c.label == "periodLength" || c.label == "quarterLength" {
+                    if let v = c.value as? Int { return v }
+                }
+                if c.label == "periodLengthMinutes" {
+                    if let v = c.value as? Int { return v * 60 }
+                }
+            }
+            return 10 * 60 // default 10 minutes
+        }()
+        
+        let subLen = max(1, Int(plan.subDuration))
+        
+        for (idx, seg) in plan.segments.enumerated() {
+            let globalStart = idx * subLen
+            let globalEnd = (idx + 1) * subLen
+            guard globalEnd > globalStart else { continue }
+            
+            var cursor = globalStart
+            while cursor < globalEnd {
+                let quarterIndex = cursor / inferredQuarterLength
+                let qStart = quarterIndex * inferredQuarterLength
+                let qEnd = qStart + inferredQuarterLength
+                
+                let sliceStartGlobal = cursor
+                let sliceEndGlobal = min(globalEnd, qEnd)
+                
+                let startInQuarter = sliceStartGlobal - qStart
+                let endInQuarter = sliceEndGlobal - qStart
+                
+                let q = quarterIndex + 1
+                let piece = QuarterSegment(
+                    quarter: q,
+                    players: seg.players,
+                    startInQuarter: startInQuarter,
+                    endInQuarter: endInQuarter
+                )
+                result[q, default: []].append(piece)
+                
+                cursor = sliceEndGlobal
+            }
+        }
+        
+        for q in result.keys {
+            result[q]?.sort { $0.startInQuarter < $1.startInQuarter }
+        }
+        
+        return result
+    }
+    
+    private func timeString(_ seconds: Int) -> String {
+        let m = seconds / 60
+        let s = seconds % 60
+        return String(format: "%d:%02d", m, s)
+    }
+}
+
+private struct QuarterSegment: Identifiable {
+    let id = UUID()
+    let quarter: Int
+    let players: [Player]
+    let startInQuarter: Int
+    let endInQuarter: Int
+}
+
+// MARK: - Legacy Components (kept for compatibility)
 
 struct GameClockSection: View {
     @ObservedObject var clock: GameClockManager
