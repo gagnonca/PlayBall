@@ -109,7 +109,8 @@ struct ShareCodeEntryView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             InstructionRow(
                                 number: "1",
-                                text: "Open getplayball.app in your browser"
+                                text: "Open getplayball.app in your browser",
+                                url: URL(string: "https://getplayball.app/share/new?ref=ios-app")
                             )
                             
                             InstructionRow(
@@ -208,9 +209,11 @@ struct ShareCodeEntryView: View {
 }
 
 struct InstructionRow: View {
+    @Environment(\.openURL) private var openURL
     let number: String
     let text: String
-    
+    var url: URL? = nil
+
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Text(number)
@@ -221,10 +224,26 @@ struct InstructionRow: View {
                     Circle()
                         .fill(.white.opacity(0.2))
                 )
-            
-            Text(text)
-                .font(.body)
-                .foregroundStyle(.white.opacity(0.9))
+
+            if let url {
+                Button {
+                    openURL(url)
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(text)
+                            .font(.body)
+                            .foregroundStyle(.white.opacity(0.9))
+                        Image(systemName: "arrow.up.right.square")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.6))
+                    }
+                }
+                .buttonStyle(.plain)
+            } else {
+                Text(text)
+                    .font(.body)
+                    .foregroundStyle(.white.opacity(0.9))
+            }
         }
     }
 }

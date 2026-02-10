@@ -28,6 +28,49 @@ class Team: Identifiable, Codable {
     // Active status for current season
     var isActive: Bool = true
 
+    // MARK: - Codable
+
+    enum CodingKeys: String, CodingKey {
+        case id // let — not transformed by @Observable
+        case name = "_name"
+        case players = "_players"
+        case games = "_games"
+        case matchFormat = "_matchFormat"
+        case gameFormat = "_gameFormat"
+        case periodLengthMinutes = "_periodLengthMinutes"
+        case colors = "_colors"
+        case mascotEmoji = "_mascotEmoji"
+        case isActive = "_isActive"
+    }
+
+    required init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        players = try container.decode([Player].self, forKey: .players)
+        games = try container.decode([Game].self, forKey: .games)
+        matchFormat = try container.decode(MatchFormat.self, forKey: .matchFormat)
+        gameFormat = try container.decode(GameFormat.self, forKey: .gameFormat)
+        periodLengthMinutes = try container.decode(Int.self, forKey: .periodLengthMinutes)
+        colors = try container.decodeIfPresent(TeamColors.self, forKey: .colors)
+        mascotEmoji = try container.decodeIfPresent(String.self, forKey: .mascotEmoji)
+        isActive = try container.decodeIfPresent(Bool.self, forKey: .isActive) ?? true
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encode(players, forKey: .players)
+        try container.encode(games, forKey: .games)
+        try container.encode(matchFormat, forKey: .matchFormat)
+        try container.encode(gameFormat, forKey: .gameFormat)
+        try container.encode(periodLengthMinutes, forKey: .periodLengthMinutes)
+        try container.encodeIfPresent(colors, forKey: .colors)
+        try container.encodeIfPresent(mascotEmoji, forKey: .mascotEmoji)
+        try container.encode(isActive, forKey: .isActive)
+    }
+
     init(
         id: UUID = UUID(),
         name: String,
@@ -77,6 +120,9 @@ class Team: Identifiable, Codable {
         // Remove stored share code
         let shareCodeKey = "shareCode_\(id.uuidString)"
         UserDefaults.standard.removeObject(forKey: shareCodeKey)
+        // Remove training dismissed flag
+        let dismissedKey = "trainingDismissed_\(id.uuidString)"
+        UserDefaults.standard.removeObject(forKey: dismissedKey)
     }
 }
 

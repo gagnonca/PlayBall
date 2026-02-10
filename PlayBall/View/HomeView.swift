@@ -11,7 +11,9 @@ struct HomeView: View {
     @State private var coach = Coach.shared
     @State private var showingTeamCreation = false
     @State private var showingPastTeams = false
+    @State private var showingWhatsNew = false
     @State private var navigationPath = NavigationPath()
+    @AppStorage("hasSeenWhatsNewV2") private var hasSeenWhatsNewV2 = false
     @Namespace private var namespace
     
     private var activeTeams: [Team] {
@@ -58,6 +60,16 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $showingTeamCreation) {
             TeamAddView { newTeam in
                 coach.saveTeam(newTeam)
+            }
+        }
+        .sheet(isPresented: $showingWhatsNew, onDismiss: {
+            hasSeenWhatsNewV2 = true
+        }) {
+            WhatsNewView()
+        }
+        .onAppear {
+            if !hasSeenWhatsNewV2 {
+                showingWhatsNew = true
             }
         }
     }

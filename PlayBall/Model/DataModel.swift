@@ -32,17 +32,28 @@ extension DataModel {
 
     func loadTeams() -> [Team] {
         let url = teamsFileURL
+        print("📂 [DataModel] teams.json path: \(url.path)")
+        print("📂 [DataModel] File exists: \(FileManager.default.fileExists(atPath: url.path))")
+
         guard FileManager.default.fileExists(atPath: url.path),
               let data = try? Data(contentsOf: url) else {
+            print("📂 [DataModel] No teams.json found — returning empty")
             return []
+        }
+
+        print("📂 [DataModel] File size: \(data.count) bytes")
+        if let raw = String(data: data, encoding: .utf8) {
+            print("📂 [DataModel] Raw JSON (first 500 chars): \(String(raw.prefix(500)))")
         }
 
         do {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
-            return try decoder.decode([Team].self, from: data)
+            let teams = try decoder.decode([Team].self, from: data)
+            print("✅ [DataModel] Decoded \(teams.count) teams successfully")
+            return teams
         } catch {
-            print("❌ Failed to load teams:", error)
+            print("❌ [DataModel] Failed to load teams: \(error)")
             return []
         }
     }

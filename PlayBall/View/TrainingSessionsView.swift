@@ -22,19 +22,24 @@ struct SessionSelection: Identifiable {
 
 struct TrainingSessionsView: View {
     let team: Team
+    @Binding var isDismissed: Bool
     @State private var sessionList: SessionListResponse?
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var showingCodeEntry = false
     @State private var showingPastSessions = false
     @State private var selectedSession: SessionSelection?
-    
+
     private var shareCode: String? {
         UserDefaults.standard.string(forKey: "shareCode_\(team.id.uuidString)")
     }
-    
-    private var isLinked: Bool {
+
+    var isLinked: Bool {
         shareCode != nil
+    }
+
+    private var dismissedKey: String {
+        "trainingDismissed_\(team.id.uuidString)"
     }
     
     private var upcomingSessions: [SessionListItem] {
@@ -54,21 +59,23 @@ struct TrainingSessionsView: View {
     }
     
     var body: some View {
+        if !isLinked && isDismissed {
+            EmptyView()
+        } else {
+            cardContent
+        }
+    }
+
+    private var cardContent: some View {
         GlassCard(
             title: "Training Sessions",
             sfSymbol: "figure.run",
-            buttonSymbol: isLinked ? "arrow.clockwise" : "link",
-            onButtonTap: {
-                if isLinked {
-                    Task { await refresh() }
-                } else {
-                    showingCodeEntry = true
-                }
-            }
+            buttonSymbol: isLinked ? "arrow.clockwise" : nil,
+            onButtonTap: isLinked ? { Task { await refresh() } } : nil
         ) {
             VStack(spacing: 12) {
                 if !isLinked {
-                    notLinkedView
+                    discoveryCardView
                 } else if isLoading {
                     loadingView
                 } else if let error = errorMessage {
@@ -113,22 +120,50 @@ struct TrainingSessionsView: View {
         }
     }
     
-    // MARK: - Not Linked View
-    
-    private var notLinkedView: some View {
+    // MARK: - Discovery Card View
+
+    @Environment(\.openURL) private var openURL
+
+    private var discoveryCardView: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Link training sessions")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.primary)
-            
-            Text("Connect to getplayball.app to access training sessions")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            
+            HStack {
+                Button {
+                    openURL(URL(string: "https://getplayball.app/share/new?ref=ios-app")!)
+                } label: {
+                    HStack(spacing: 4) {
+                        Text("Link training sessions from")
+                            .foregroundStyle(.secondary)
+                        Text("getplayball.app")
+                            .foregroundStyle(.blue)
+                    }
+                    .font(.subheadline)
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                Button {
+                    withAnimation {
+                        isDismissed = true
+                        UserDefaults.standard.set(true, forKey: dismissedKey)
+                    }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(6)
+                        .background(
+                            Circle()
+                                .fill(.primary.opacity(0.08))
+                        )
+                }
+                .buttonStyle(.plain)
+            }
+
             Button {
                 showingCodeEntry = true
             } label: {
-                Label("Enter Share Code", systemImage: "link")
+                Label("Get Started", systemImage: "link")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16)
@@ -138,10 +173,9 @@ struct TrainingSessionsView: View {
                             .fill(.blue)
                     )
             }
-            .padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 8)
+        .padding(.vertical, 4)
     }
     
     // MARK: - Loading View
@@ -433,14 +467,15 @@ struct SessionRowCard: View {
 }
 
 #Preview {
+    @Previewable @State var dismissed = false
     let mockTeam = Team(name: "Eagles U10", isActive: true)
-    
-    return ZStack {
+
+    ZStack {
         ColorGradient()
-        
+
         ScrollView {
             VStack {
-                TrainingSessionsView(team: mockTeam)
+                TrainingSessionsView(team: mockTeam, isDismissed: $dismissed)
                     .padding()
             }
         }

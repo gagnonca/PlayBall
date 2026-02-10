@@ -16,7 +16,19 @@ struct TeamDetailView: View {
     @State private var showingGameCreation = false
     @State private var showingEditTeam = false
     @State private var showingDeleteConfirmation = false
+    @State private var trainingDismissed: Bool
     @Environment(\.dismiss) private var dismiss
+
+    private var isTrainingLinked: Bool {
+        UserDefaults.standard.string(forKey: "shareCode_\(team.id.uuidString)") != nil
+    }
+
+    init(team: Binding<Team>, namespace: Namespace.ID, navigationPath: Binding<NavigationPath>) {
+        self._team = team
+        self.namespace = namespace
+        self._navigationPath = navigationPath
+        self._trainingDismissed = State(initialValue: UserDefaults.standard.bool(forKey: "trainingDismissed_\(team.wrappedValue.id.uuidString)"))
+    }
     
     private var theme: TeamTheme {
         if let colors = team.colors {
@@ -44,8 +56,8 @@ struct TeamDetailView: View {
                         showingGameCreation: $showingGameCreation
                     )
                     
-                    // Training sessions placeholder
-                    TrainingSessionsSection(team: team)
+                    // Training sessions
+                    TrainingSessionsSection(team: team, isDismissed: $trainingDismissed)
                     
                     // Roster section - compact
                     RosterSection(players: team.players)
@@ -78,12 +90,23 @@ struct TeamDetailView: View {
                         showingEditTeam = true
                     }
                     
+                    if !isTrainingLinked {
+                        Section {
+                            Button {
+                                trainingDismissed = false
+                                UserDefaults.standard.set(false, forKey: "trainingDismissed_\(team.id.uuidString)")
+                            } label: {
+                                Label("Link Training Sessions", systemImage: "link")
+                            }
+                        }
+                    }
+
                     Section {
                         Button {
                             team.isActive.toggle()
                             Coach.shared.saveTeamsToJson()
                         } label: {
-                            Label(team.isActive ? "Mark as Past Season" : "Mark as Active", 
+                            Label(team.isActive ? "Mark as Past Season" : "Mark as Active",
                                   systemImage: team.isActive ? "clock" : "checkmark.circle")
                         }
                     }
@@ -123,9 +146,10 @@ struct TeamDetailView: View {
 
 struct TrainingSessionsSection: View {
     let team: Team
-    
+    @Binding var isDismissed: Bool
+
     var body: some View {
-        TrainingSessionsView(team: team)
+        TrainingSessionsView(team: team, isDismissed: $isDismissed)
     }
 }
 
