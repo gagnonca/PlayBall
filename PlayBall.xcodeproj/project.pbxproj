@@ -11,6 +11,23 @@
 		4EC1F7662DC2D6680057BD60 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4EC1F7652DC2D6680057BD60 /* SwiftUI.framework */; };
 		4EC1F7772DC2D66A0057BD60 /* PlayBallWidgetExtensionExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4EC1F7612DC2D6680057BD60 /* PlayBallWidgetExtensionExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4EC37A402DCFE8E1007B56CB /* MijickTimer in Frameworks */ = {isa = PBXBuildFile; productRef = 4EC37A3F2DCFE8E1007B56CB /* MijickTimer */; };
+		4ECA14102F3AD82100330621 /* TRAINING_API_FIX.md in Resources */ = {isa = PBXBuildFile; fileRef = 4ECA140F2F3AD82100330621 /* TRAINING_API_FIX.md */; };
+		4ECA14122F3AD96700330621 /* DEBUG_LOGGING_GUIDE.md in Resources */ = {isa = PBXBuildFile; fileRef = 4ECA14112F3AD96700330621 /* DEBUG_LOGGING_GUIDE.md */; };
+		4ECA14142F3B6EA100330621 /* ShareCodeEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ECA14132F3B6EA100330621 /* ShareCodeEntryView.swift */; };
+		4ECA14162F3B6EC200330621 /* SessionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ECA14152F3B6EC200330621 /* SessionDetailView.swift */; };
+		4ECA14182F3B6EED00330621 /* SHARE_CODE_MIGRATION.md in Resources */ = {isa = PBXBuildFile; fileRef = 4ECA14172F3B6EED00330621 /* SHARE_CODE_MIGRATION.md */; };
+		4ECA141A2F3B747000330621 /* SESSION_DETAIL_ENHANCEMENTS.md in Resources */ = {isa = PBXBuildFile; fileRef = 4ECA14192F3B747000330621 /* SESSION_DETAIL_ENHANCEMENTS.md */; };
+		4ECA141C2F3B86C100330621 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ECA141B2F3B86C100330621 /* Logger.swift */; };
+		4EE738EC2F3AC4B6000AD3AB /* TeamCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE738EB2F3AC4B6000AD3AB /* TeamCard.swift */; };
+		4EE738EE2F3AC4C8000AD3AB /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE738ED2F3AC4C8000AD3AB /* HomeView.swift */; };
+		4EE738F02F3AC4DA000AD3AB /* TeamDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE738EF2F3AC4DA000AD3AB /* TeamDetailView.swift */; };
+		4EE738F22F3AC515000AD3AB /* TeamSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE738F12F3AC515000AD3AB /* TeamSwitcher.swift */; };
+		4EE739042F3ACE65000AD3AB /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE739032F3ACE65000AD3AB /* KeychainManager.swift */; };
+		4EE739082F3ACE7C000AD3AB /* SessionWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE739072F3ACE7C000AD3AB /* SessionWebView.swift */; };
+		4EE7390C2F3ACEBB000AD3AB /* TrainingSessionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE7390B2F3ACEBB000AD3AB /* TrainingSessionsView.swift */; };
+		4EE739122F3AD027000AD3AB /* TrainingAPIService_v2.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE739112F3AD027000AD3AB /* TrainingAPIService_v2.swift */; };
+		4EE739142F3AD02E000AD3AB /* TrainingSession_v2.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE739132F3AD02E000AD3AB /* TrainingSession_v2.swift */; };
+		4EE739162F3AD045000AD3AB /* ShareTokenEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE739152F3AD045000AD3AB /* ShareTokenEntryView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -58,6 +75,23 @@
 		4EC1F7612DC2D6680057BD60 /* PlayBallWidgetExtensionExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PlayBallWidgetExtensionExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		4EC1F7632DC2D6680057BD60 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		4EC1F7652DC2D6680057BD60 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		4ECA140F2F3AD82100330621 /* TRAINING_API_FIX.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TRAINING_API_FIX.md; sourceTree = "<group>"; };
+		4ECA14112F3AD96700330621 /* DEBUG_LOGGING_GUIDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = DEBUG_LOGGING_GUIDE.md; sourceTree = "<group>"; };
+		4ECA14132F3B6EA100330621 /* ShareCodeEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareCodeEntryView.swift; sourceTree = "<group>"; };
+		4ECA14152F3B6EC200330621 /* SessionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionDetailView.swift; sourceTree = "<group>"; };
+		4ECA14172F3B6EED00330621 /* SHARE_CODE_MIGRATION.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SHARE_CODE_MIGRATION.md; sourceTree = "<group>"; };
+		4ECA14192F3B747000330621 /* SESSION_DETAIL_ENHANCEMENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SESSION_DETAIL_ENHANCEMENTS.md; sourceTree = "<group>"; };
+		4ECA141B2F3B86C100330621 /* Logger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logger.swift; sourceTree = "<group>"; };
+		4EE738EB2F3AC4B6000AD3AB /* TeamCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamCard.swift; sourceTree = "<group>"; };
+		4EE738ED2F3AC4C8000AD3AB /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		4EE738EF2F3AC4DA000AD3AB /* TeamDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamDetailView.swift; sourceTree = "<group>"; };
+		4EE738F12F3AC515000AD3AB /* TeamSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamSwitcher.swift; sourceTree = "<group>"; };
+		4EE739032F3ACE65000AD3AB /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
+		4EE739072F3ACE7C000AD3AB /* SessionWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWebView.swift; sourceTree = "<group>"; };
+		4EE7390B2F3ACEBB000AD3AB /* TrainingSessionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingSessionsView.swift; sourceTree = "<group>"; };
+		4EE739112F3AD027000AD3AB /* TrainingAPIService_v2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingAPIService_v2.swift; sourceTree = "<group>"; };
+		4EE739132F3AD02E000AD3AB /* TrainingSession_v2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingSession_v2.swift; sourceTree = "<group>"; };
+		4EE739152F3AD045000AD3AB /* ShareTokenEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareTokenEntryView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -97,6 +131,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		4E07C9E62F3AD29D007C3C0B /* docs */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = docs;
+			sourceTree = "<group>";
+		};
 		4E2879822DAFD63300042201 /* PlayBall */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -165,12 +204,30 @@
 		4E2879772DAFD63300042201 = {
 			isa = PBXGroup;
 			children = (
+				4E07C9E62F3AD29D007C3C0B /* docs */,
 				4E2879822DAFD63300042201 /* PlayBall */,
 				4E2879922DAFD63500042201 /* PlayBallTests */,
 				4E28799C2DAFD63500042201 /* PlayBallUITests */,
 				4EC1F7672DC2D6680057BD60 /* PlayBallWidgetExtension */,
 				4EC1F7622DC2D6680057BD60 /* Frameworks */,
 				4E2879812DAFD63300042201 /* Products */,
+				4EE738EB2F3AC4B6000AD3AB /* TeamCard.swift */,
+				4EE738ED2F3AC4C8000AD3AB /* HomeView.swift */,
+				4EE738EF2F3AC4DA000AD3AB /* TeamDetailView.swift */,
+				4EE738F12F3AC515000AD3AB /* TeamSwitcher.swift */,
+				4EE739032F3ACE65000AD3AB /* KeychainManager.swift */,
+				4EE739072F3ACE7C000AD3AB /* SessionWebView.swift */,
+				4EE7390B2F3ACEBB000AD3AB /* TrainingSessionsView.swift */,
+				4EE739112F3AD027000AD3AB /* TrainingAPIService_v2.swift */,
+				4EE739132F3AD02E000AD3AB /* TrainingSession_v2.swift */,
+				4EE739152F3AD045000AD3AB /* ShareTokenEntryView.swift */,
+				4ECA140F2F3AD82100330621 /* TRAINING_API_FIX.md */,
+				4ECA14112F3AD96700330621 /* DEBUG_LOGGING_GUIDE.md */,
+				4ECA14132F3B6EA100330621 /* ShareCodeEntryView.swift */,
+				4ECA14152F3B6EC200330621 /* SessionDetailView.swift */,
+				4ECA14172F3B6EED00330621 /* SHARE_CODE_MIGRATION.md */,
+				4ECA14192F3B747000330621 /* SESSION_DETAIL_ENHANCEMENTS.md */,
+				4ECA141B2F3B86C100330621 /* Logger.swift */,
 			);
 			sourceTree = "<group>";
 		};
@@ -212,6 +269,7 @@
 				4EC1F7762DC2D66A0057BD60 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
+				4E07C9E62F3AD29D007C3C0B /* docs */,
 				4E2879822DAFD63300042201 /* PlayBall */,
 			);
 			name = PlayBall;
@@ -346,6 +404,10 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4ECA14102F3AD82100330621 /* TRAINING_API_FIX.md in Resources */,
+				4ECA14182F3B6EED00330621 /* SHARE_CODE_MIGRATION.md in Resources */,
+				4ECA14122F3AD96700330621 /* DEBUG_LOGGING_GUIDE.md in Resources */,
+				4ECA141A2F3B747000330621 /* SESSION_DETAIL_ENHANCEMENTS.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -377,6 +439,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4EE738F22F3AC515000AD3AB /* TeamSwitcher.swift in Sources */,
+				4ECA14162F3B6EC200330621 /* SessionDetailView.swift in Sources */,
+				4EE739042F3ACE65000AD3AB /* KeychainManager.swift in Sources */,
+				4EE739082F3ACE7C000AD3AB /* SessionWebView.swift in Sources */,
+				4EE738F02F3AC4DA000AD3AB /* TeamDetailView.swift in Sources */,
+				4EE738EE2F3AC4C8000AD3AB /* HomeView.swift in Sources */,
+				4EE739122F3AD027000AD3AB /* TrainingAPIService_v2.swift in Sources */,
+				4EE738EC2F3AC4B6000AD3AB /* TeamCard.swift in Sources */,
+				4EE7390C2F3ACEBB000AD3AB /* TrainingSessionsView.swift in Sources */,
+				4EE739142F3AD02E000AD3AB /* TrainingSession_v2.swift in Sources */,
+				4ECA14142F3B6EA100330621 /* ShareCodeEntryView.swift in Sources */,
+				4ECA141C2F3B86C100330621 /* Logger.swift in Sources */,
+				4EE739162F3AD045000AD3AB /* ShareTokenEntryView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

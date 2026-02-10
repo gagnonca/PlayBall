@@ -1,0 +1,119 @@
+//
+//  TeamCard.swift
+//  PlayBall
+//
+//  Created by Corey Gagnon on 2/9/26.
+//
+
+import SwiftUI
+
+struct TeamCard: View {
+    let team: Team
+    let namespace: Namespace.ID
+    
+    private var theme: TeamTheme {
+        if let colors = team.colors {
+            return TeamTheme(start: Color(hex: colors.homeHex), end: Color(hex: colors.awayHex))
+        }
+        return .default
+    }
+    
+    private var nextGame: Game? {
+        team.games
+            .filter { $0.date >= Date() }
+            .sorted { $0.date < $1.date }
+            .first
+    }
+    
+    var body: some View {
+        ZStack {
+            // Background gradient
+            LinearGradient(
+                colors: [theme.start, theme.end],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .matchedGeometryEffect(id: "gradient-\(team.id)", in: namespace)
+            
+            // Content
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    if let emoji = team.mascotEmoji {
+                        Text(emoji)
+                            .font(.system(size: 48))
+                    }
+                    
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(team.name)
+                            .font(.title2.bold())
+                            .foregroundStyle(.white)
+                            .matchedGeometryEffect(id: "title-\(team.id)", in: namespace)
+                        
+                        Text(seasonLabel)
+                            .font(.subheadline)
+                            .foregroundStyle(.white.opacity(0.9))
+                    }
+                    
+                    Spacer()
+                }
+                
+                Spacer()
+                
+                VStack(alignment: .leading, spacing: 8) {
+                    if let next = nextGame {
+                        HStack(spacing: 6) {
+                            Image(systemName: "calendar")
+                                .font(.caption)
+                            Text("Next: \(next.date, format: .dateTime.month().day().hour().minute())")
+                                .font(.subheadline.weight(.medium))
+                        }
+                        .foregroundStyle(.white.opacity(0.95))
+                    }
+                    
+                    HStack(spacing: 6) {
+                        Image(systemName: "calendar.badge.clock")
+                            .font(.caption)
+                        Text("\(team.games.count) game\(team.games.count == 1 ? "" : "s") scheduled")
+                            .font(.subheadline)
+                    }
+                    .foregroundStyle(.white.opacity(0.8))
+                }
+            }
+            .padding(20)
+        }
+        .frame(height: 180)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .shadow(color: .black.opacity(0.2), radius: 10, y: 5)
+    }
+    
+    private var seasonLabel: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy"
+        
+        if let mostRecentGameDate = team.games.map(\.date).max() {
+            let year = formatter.string(from: mostRecentGameDate)
+            return "Season \(year)"
+        }
+        
+        return "New Team"
+    }
+}
+
+#Preview {
+    @Previewable @Namespace var namespace
+    
+    let mockTeam = Team(
+        name: "Eagles U10",
+        players: [],
+        games: [
+            Game(name: "Game 1", date: Date().addingTimeInterval(86400 * 7), availablePlayers: []),
+            Game(name: "Game 2", date: Date().addingTimeInterval(86400 * 14), availablePlayers: [])
+        ],
+        colors: Team.TeamColors(homeHex: "#40A02B", awayHex: "#8839EF"),
+        mascotEmoji: "🦅",
+        isActive: true
+    )
+    
+    return TeamCard(team: mockTeam, namespace: namespace)
+        .padding()
+}

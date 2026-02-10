@@ -51,7 +51,7 @@ struct TeamsOverviewView: View {
                             dismiss()
                         }
                     } label: {
-                        TeamCard(
+                        OverviewTeamCard(
                             theme: theme(for: team),
                             name: team.name,
                             appeared: appeared
@@ -88,7 +88,7 @@ struct TeamsOverviewView: View {
 // MARK: - Subviews
 
 /// Team card with per-card ColorGradient and the team name.
-private struct TeamCard: View {
+private struct OverviewTeamCard: View {
     let theme: TeamTheme
     let name: String
     let appeared: Bool

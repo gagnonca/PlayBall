@@ -24,6 +24,9 @@ class Team: Identifiable, Codable {
     
     // Optional emoji mascot
     var mascotEmoji: String? = nil
+    
+    // Active status for current season
+    var isActive: Bool = true
 
     init(
         id: UUID = UUID(),
@@ -34,7 +37,8 @@ class Team: Identifiable, Codable {
         gameFormat: GameFormat = .quarter,
         periodLengthMinutes: Int = 10,
         colors: TeamColors? = nil,
-        mascotEmoji: String? = nil
+        mascotEmoji: String? = nil,
+        isActive: Bool = true
     ) {
         self.id = id
         self.name = name
@@ -45,6 +49,7 @@ class Team: Identifiable, Codable {
         self.periodLengthMinutes = periodLengthMinutes
         self.colors = colors
         self.mascotEmoji = mascotEmoji
+        self.isActive = isActive
     }
 
     func addPlayer(_ player: Player) {
@@ -65,6 +70,13 @@ class Team: Identifiable, Codable {
     func removeGame(_ game: Game) {
         games.removeAll { $0.id == game.id }
         Coach.shared.saveTeamsToJson()
+    }
+    
+    /// Cleanup associated data when team is deleted
+    func cleanup() {
+        // Remove stored share code
+        let shareCodeKey = "shareCode_\(id.uuidString)"
+        UserDefaults.standard.removeObject(forKey: shareCodeKey)
     }
 }
 
