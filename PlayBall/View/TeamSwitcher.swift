@@ -24,7 +24,7 @@ struct TeamSwitcher: View {
         } label: {
             HStack(spacing: 6) {
                 if let currentTeam {
-                    TeamMascotView(teamID: currentTeam.id, emoji: currentTeam.mascotEmoji, size: 24)
+                    TeamMascotView(teamID: currentTeam.id, emoji: currentTeam.mascotEmoji, size: 24, teamColors: currentTeam.colors)
                 } else {
                     Image(systemName: "sportscourt.circle.fill")
                         .font(.title3)
@@ -83,7 +83,7 @@ struct TeamSwitcherPopover: View {
                             onTeamSelected(team.id)
                         } label: {
                             HStack(spacing: 12) {
-                                TeamMascotView(teamID: team.id, emoji: team.mascotEmoji, size: 28)
+                                TeamMascotView(teamID: team.id, emoji: team.mascotEmoji, size: 28, teamColors: team.colors)
                                 
                                 Text(team.name)
                                     .font(.body)

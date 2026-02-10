@@ -156,7 +156,7 @@ struct EmojiPickerView: View {
             }
             .imagePlaygroundSheet(
                 isPresented: $showingImagePlayground,
-                concepts: [.text("\(teamName) sports team mascot")]
+                concepts: [.text("\(teamName) soccer team mascot in emoji style")]
             ) { url in
                 onMascotImageGenerated?(url)
                 dismiss()

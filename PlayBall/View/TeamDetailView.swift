@@ -55,10 +55,10 @@ struct TeamDetailView: View {
                         team: $team,
                         showingGameCreation: $showingGameCreation
                     )
-                    
+
                     // Training sessions
                     TrainingSessionsSection(team: team, isDismissed: $trainingDismissed)
-                    
+
                     // Roster section - compact
                     RosterSection(players: team.players)
                 }

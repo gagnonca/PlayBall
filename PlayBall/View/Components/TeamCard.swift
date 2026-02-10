@@ -34,28 +34,39 @@ struct TeamCard: View {
                 endPoint: .bottomTrailing
             )
             .matchedGeometryEffect(id: "gradient-\(team.id)", in: namespace)
-            
+
+            // Watermark mascot
+            HStack {
+                Spacer()
+                VStack {
+                    Spacer()
+                    TeamMascotView(teamID: team.id, emoji: team.mascotEmoji, size: 120)
+                        .opacity(0.5)
+                }
+            }
+            .padding(10)
+
             // Content
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    TeamMascotView(teamID: team.id, emoji: team.mascotEmoji, size: 48)
+//                    TeamMascotView(teamID: team.id, emoji: team.mascotEmoji, size: 48, teamColors: team.colors)
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(team.name)
                             .font(.title2.bold())
                             .foregroundStyle(.white)
                             .matchedGeometryEffect(id: "title-\(team.id)", in: namespace)
-                        
+
                         Text(seasonLabel)
                             .font(.subheadline)
                             .foregroundStyle(.white.opacity(0.9))
                     }
-                    
+
                     Spacer()
                 }
-                
+
                 Spacer()
-                
+
                 VStack(alignment: .leading, spacing: 8) {
                     if let next = nextGame {
                         HStack(spacing: 6) {
@@ -66,7 +77,7 @@ struct TeamCard: View {
                         }
                         .foregroundStyle(.white.opacity(0.95))
                     }
-                    
+
                     HStack(spacing: 6) {
                         Image(systemName: "calendar.badge.clock")
                             .font(.caption)
