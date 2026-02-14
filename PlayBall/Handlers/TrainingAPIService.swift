@@ -8,8 +8,7 @@
 
 import Foundation
 
-@MainActor
-class TrainingAPIService: ObservableObject {
+class TrainingAPIService {
     static let shared = TrainingAPIService()
     
     private let baseURL = "https://getplayball.app"
