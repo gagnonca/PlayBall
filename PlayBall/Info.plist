@@ -4,5 +4,16 @@
 <dict>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>playball</string>
+			</array>
+			<key>CFBundleURLName</key>
+			<string>com.cgagnon.playball</string>
+		</dict>
+	</array>
 </dict>
 </plist>

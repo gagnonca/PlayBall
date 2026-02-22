@@ -15,6 +15,7 @@ struct TeamDetailView: View {
     @State private var coach = Coach.shared
     @State private var showingGameCreation = false
     @State private var showingEditTeam = false
+    @State private var showingShareTeam = false
     @State private var showingDeleteConfirmation = false
     @State private var trainingDismissed: Bool
     @Environment(\.dismiss) private var dismiss
@@ -89,6 +90,10 @@ struct TeamDetailView: View {
                     Button("Edit Team", systemImage: "pencil") {
                         showingEditTeam = true
                     }
+
+                    Button("Share Team", systemImage: "square.and.arrow.up") {
+                        showingShareTeam = true
+                    }
                     
                     if !isTrainingLinked {
                         Section {
@@ -128,6 +133,9 @@ struct TeamDetailView: View {
         }
         .fullScreenCover(isPresented: $showingEditTeam) {
             TeamEditView(team: $team)
+        }
+        .sheet(isPresented: $showingShareTeam) {
+            ShareTeamView(team: team)
         }
         .alert("Delete Team?", isPresented: $showingDeleteConfirmation) {
             Button("Delete", role: .destructive) {

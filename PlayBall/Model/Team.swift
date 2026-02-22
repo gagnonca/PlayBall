@@ -125,6 +125,8 @@ class Team: Identifiable, Codable {
         UserDefaults.standard.removeObject(forKey: dismissedKey)
         // Remove mascot image
         MascotImageStore.shared.deleteImage(for: id)
+        // Revoke team share if active
+        Task { await TeamShareService.shared.revokeShare(for: id) }
     }
 }
 

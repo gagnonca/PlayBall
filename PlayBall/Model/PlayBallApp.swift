@@ -10,15 +10,21 @@ import SwiftData
 
 @main
 struct PlayBallApp: App {
+    @State private var pendingImportCode: String?
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environment(\.teamTheme, .default) 
-//                .onOpenURL { url in
-//                    if url.pathExtension == "json" {
-////                        Coach.shared.importFrom(url: url)
-//                    }
-//                }
+            ContentView(pendingImportCode: $pendingImportCode)
+                .environment(\.teamTheme, .default)
+                .onOpenURL { url in
+                    // playball://import-team?code=XXXXXX
+                    guard url.scheme == "playball",
+                          url.host == "import-team",
+                          let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+                          let code = components.queryItems?.first(where: { $0.name == "code" })?.value
+                    else { return }
+                    pendingImportCode = code
+                }
         }
     }
 }

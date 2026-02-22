@@ -8,11 +8,18 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Binding var pendingImportCode: String?
+
     var body: some View {
-        HomeView()
+        HomeView(pendingImportCode: $pendingImportCode)
     }
 }
 
 #Preview {
-    ContentView()
+    @Previewable @State var code: String? = nil
+    ContentView(pendingImportCode: $code)
 }
+
+//#Preview {
+//    ContentView()
+//}

@@ -8,10 +8,12 @@
 import SwiftUI
 
 struct HomeView: View {
+    @Binding var pendingImportCode: String?
     @State private var coach = Coach.shared
     @State private var showingTeamCreation = false
     @State private var showingPastTeams = false
     @State private var showingWhatsNew = false
+    @State private var showingImportTeam = false
     @State private var navigationPath = NavigationPath()
     @AppStorage("hasSeenWhatsNewV2") private var hasSeenWhatsNewV2 = false
     @Namespace private var namespace
@@ -56,6 +58,15 @@ struct HomeView: View {
             }
             .navigationTitle("Your Teams")
             .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingImportTeam = true
+                    } label: {
+                        Label("Import Team", systemImage: "person.2.badge.plus")
+                    }
+                }
+            }
         }
         .fullScreenCover(isPresented: $showingTeamCreation) {
             TeamAddView { newTeam in
@@ -67,9 +78,20 @@ struct HomeView: View {
         }) {
             WhatsNewView()
         }
+        .sheet(isPresented: $showingImportTeam, onDismiss: {
+            pendingImportCode = nil
+        }) {
+            ImportTeamView(prefillCode: pendingImportCode)
+        }
+        .onChange(of: pendingImportCode) { _, code in
+            if code != nil { showingImportTeam = true }
+        }
         .onAppear {
             if !hasSeenWhatsNewV2 {
                 showingWhatsNew = true
+            }
+            if pendingImportCode != nil {
+                showingImportTeam = true
             }
         }
     }
@@ -205,5 +227,6 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView()
+    @Previewable @State var code: String? = nil
+    HomeView(pendingImportCode: $code)
 }
