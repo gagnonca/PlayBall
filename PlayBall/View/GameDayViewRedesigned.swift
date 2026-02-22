@@ -46,6 +46,7 @@ struct GameDayViewRedesigned: View {
                 CompactGameInfoSection(
                     clock: session.clockManager,
                     state: session.substitutionState,
+                    numberOfPeriods: session.game.numberOfPeriods,
                     onTogglePlayPause: { session.togglePlayPause() }
                 )
                 .padding(.top, 16)
@@ -211,6 +212,7 @@ struct HeroCountdownSection: View {
 struct CompactGameInfoSection: View {
     @ObservedObject var clock: GameClockManager
     @ObservedObject var state: SubstitutionState
+    let numberOfPeriods: GameFormat
     let onTogglePlayPause: () -> Void
     
     var body: some View {
@@ -219,7 +221,7 @@ struct CompactGameInfoSection: View {
                 // Clock controls (larger and more prominent)
                 HStack(spacing: 20) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Q\(clock.currentQuarter == 0 ? 1 : clock.currentQuarter)")
+                        Text("\(numberOfPeriods == .quarter ? "Q" : "H")\(clock.currentQuarter == 0 ? 1 : clock.currentQuarter)")
                             .font(.body.weight(.semibold))
                             .foregroundStyle(.secondary)
 

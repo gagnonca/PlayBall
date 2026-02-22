@@ -110,7 +110,8 @@ struct GameDayView: View {
                     maxSeconds: session.clockManager.periodLength,
                     currentElapsed: session.clockManager.elapsedSeconds,
                     maxQuarter: session.game.numberOfPeriods.rawValue,
-                    currentQuarter: max(session.clockManager.currentQuarter, 1)
+                    currentQuarter: max(session.clockManager.currentQuarter, 1),
+                    gameFormat: session.game.numberOfPeriods
                 ) { newSeconds, targetQuarter in
                     session.resyncTimer(to: newSeconds, inQuarter: targetQuarter)
                 }
@@ -200,7 +201,7 @@ struct NowPlayingCard: View {
                 // Header with quarter and time
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Q\(clock.currentQuarter == 0 ? 1 : clock.currentQuarter)")
+                        Text("\(numberOfPeriods == .quarter ? "Q" : "H")\(clock.currentQuarter == 0 ? 1 : clock.currentQuarter)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         
@@ -271,7 +272,7 @@ struct FullSubstitutionPlanSheet: View {
                     ForEach(Array(quarterGroups.keys).sorted(), id: \.self) { quarter in
                         // Quarter header
                         HStack {
-                            Text("Quarter \(quarter)")
+                            Text("\(numberOfPeriods.displayName) \(quarter)")
                                 .font(.title3.bold())
                                 .foregroundStyle(.primary)
                             Spacer()
@@ -558,6 +559,7 @@ struct TimerResyncSheet: View {
     let currentElapsed: Int
     let maxQuarter: Int
     let currentQuarter: Int
+    let gameFormat: GameFormat
     let onSave: (Int, Int) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -580,9 +582,9 @@ struct TimerResyncSheet: View {
     var body: some View {
         NavigationView {
             VStack {
-                Picker("Quarter", selection: $selectedQuarter) {
+                Picker(gameFormat.displayName, selection: $selectedQuarter) {
                     ForEach(1...maxQuarter, id: \.self) { q in
-                        Text("Q\(q)").tag(q)
+                        Text("\(gameFormat == .quarter ? "Q" : "H")\(q)").tag(q)
                     }
                 }
                 .pickerStyle(.segmented)
