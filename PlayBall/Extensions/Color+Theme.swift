@@ -41,6 +41,18 @@ extension Color {
         self.init(red: r, green: g, blue: b)
     }
     
+    /// WCAG relative luminance (0 = black, 1 = white)
+    var luminance: Double {
+        let ui = UIColor(self)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard ui.getRed(&r, green: &g, blue: &b, alpha: &a) else { return 0 }
+        func linearize(_ c: CGFloat) -> Double {
+            let v = Double(c)
+            return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b)
+    }
+
     /// Hex string in "#RRGGBB" format (no alpha)
     func toHexRGB() -> String {
         let ui = UIColor(self)

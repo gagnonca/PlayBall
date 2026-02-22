@@ -210,12 +210,12 @@ struct AvailablePlayersSection: View {
             VStack(alignment: .leading, spacing: 12) {
                 if availablePlayers.isEmpty {
                     Text("No players selected yet.")
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.primary.opacity(0.7))
                 } else {
                     ForEach(Array(availablePlayers.enumerated()), id: \.element.id) { index, player in
                         HStack {
                             Text("\(index + 1). \(player.name)")
-                                .foregroundStyle(.white)
+                                .foregroundStyle(.primary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
                             Button {
@@ -250,7 +250,7 @@ struct RosterSelectionSection: View {
 
                 if rosterPlayers.isEmpty {
                     Text("All players are selected.")
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.primary.opacity(0.7))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     ForEach(rosterPlayers) { player in

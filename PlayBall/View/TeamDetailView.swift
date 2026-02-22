@@ -51,6 +51,14 @@ struct TeamDetailView: View {
             
             ScrollView {
                 VStack(spacing: 20) {
+                    // Team name header — rendered in SwiftUI so foreground color adapts to theme
+                    Text(team.name)
+                        .font(.largeTitle.bold())
+                        .foregroundStyle(theme.contentColor)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 20)
+                        .padding(.top, 8)
+
                     // Games section - prominent with upcoming/past split
                     ImprovedGamesSection(
                         team: $team,
@@ -63,12 +71,12 @@ struct TeamDetailView: View {
                     // Roster section - compact
                     RosterSection(players: team.players)
                 }
-                .padding(.top, 20)
+                .padding(.top, 8)
                 .padding(.bottom, 40)
             }
         }
-        .navigationTitle(team.name)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 // Team switcher for quick navigation
@@ -146,7 +154,7 @@ struct TeamDetailView: View {
         } message: {
             Text("This action cannot be undone.")
         }
-        .environment(\.teamTheme, theme)
+        .teamThemed(theme)
     }
 }
 
@@ -219,9 +227,9 @@ struct ImprovedGamesSection: View {
                             Text("Past Games (\(pastGames.count))")
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(.primary.opacity(0.7))
-                            
+
                             Spacer()
-                            
+
                             Image(systemName: showingPastGames ? "chevron.up" : "chevron.down")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.primary.opacity(0.5))
@@ -229,6 +237,7 @@ struct ImprovedGamesSection: View {
                         .padding(.vertical, 8)
                         .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     
                     if showingPastGames {
                         ForEach(pastGames) { game in

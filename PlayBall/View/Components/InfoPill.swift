@@ -18,7 +18,7 @@ struct InfoPill: View {
             Text(text)
                 .font(.caption.weight(.medium))
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(.primary)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(

@@ -26,7 +26,7 @@ struct SessionDetailView: View {
                 if isLoading {
                     ProgressView("Loading session...")
                         .tint(.white)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                 } else if let error = errorMessage {
                     VStack(spacing: 16) {
                         Image(systemName: "exclamationmark.triangle")
@@ -35,11 +35,11 @@ struct SessionDetailView: View {
                         
                         Text("Error Loading Session")
                             .font(.title2.bold())
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.primary)
                         
                         Text(error)
                             .font(.subheadline)
-                            .foregroundStyle(.white.opacity(0.8))
+                            .foregroundStyle(.primary.opacity(0.8))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal)
                         
@@ -58,6 +58,7 @@ struct SessionDetailView: View {
                                         .fill(.blue)
                                 )
                         }
+                        .buttonStyle(.plain)
                     }
                     .padding()
                 } else if let session = session {
@@ -68,19 +69,19 @@ struct SessionDetailView: View {
                                 if let teamName = teamName {
                                     Text(teamName)
                                         .font(.caption.weight(.semibold))
-                                        .foregroundStyle(.white.opacity(0.7))
+                                        .foregroundStyle(.primary.opacity(0.7))
                                         .textCase(.uppercase)
                                 }
                                 
                                 Text(session.summary.title ?? "Training Session")
                                     .font(.title.bold())
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(.primary)
                                     .multilineTextAlignment(.center)
                                 
                                 if let date = session.date {
                                     Text(date, style: .date)
                                         .font(.subheadline)
-                                        .foregroundStyle(.white.opacity(0.8))
+                                        .foregroundStyle(.primary.opacity(0.8))
                                 }
                             }
                             .padding(.top, 20)
@@ -101,17 +102,17 @@ struct SessionDetailView: View {
                             VStack(alignment: .leading, spacing: 16) {
                                 Text("Session Info")
                                     .font(.title2.bold())
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(.primary)
 
                                 HStack(spacing: 40) {
                                     if let moment = session.summary.moment, !moment.isEmpty {
                                         VStack(alignment: .leading, spacing: 4) {
                                             Text("Moment")
                                                 .font(.subheadline)
-                                                .foregroundStyle(.white.opacity(0.7))
+                                                .foregroundStyle(.primary.opacity(0.7))
                                             Text(moment)
                                                 .font(.body)
-                                                .foregroundStyle(.white)
+                                                .foregroundStyle(.primary)
                                         }
                                     }
 
@@ -119,10 +120,10 @@ struct SessionDetailView: View {
                                         VStack(alignment: .leading, spacing: 4) {
                                             Text("Duration")
                                                 .font(.subheadline)
-                                                .foregroundStyle(.white.opacity(0.7))
+                                                .foregroundStyle(.primary.opacity(0.7))
                                             Text("\(duration) min")
                                                 .font(.body)
-                                                .foregroundStyle(.white)
+                                                .foregroundStyle(.primary)
                                         }
                                     }
                                 }
@@ -147,7 +148,7 @@ struct SessionDetailView: View {
                                     HStack {
                                         Text("Sections (\(sections.count))")
                                             .font(.title2.bold())
-                                            .foregroundStyle(.white)
+                                            .foregroundStyle(.primary)
                                         
                                         Spacer()
                                         
@@ -168,7 +169,7 @@ struct SessionDetailView: View {
                                                 Text(expandedSections.count == sections.count ? "Collapse All" : "Expand All")
                                                     .font(.subheadline.weight(.medium))
                                             }
-                                            .foregroundStyle(.white.opacity(0.8))
+                                            .foregroundStyle(.primary.opacity(0.8))
                                         }
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -207,7 +208,7 @@ struct SessionDetailView: View {
                     Button("Done") {
                         dismiss()
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                 }
             }
         }

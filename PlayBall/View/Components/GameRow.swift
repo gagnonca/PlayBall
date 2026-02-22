@@ -15,6 +15,7 @@ struct GameRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(game.name)
                     .font(.subheadline)
+                    .foregroundStyle(.primary)
                 Text(game.date, format: .dateTime.month().day().year())
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -22,7 +23,7 @@ struct GameRow: View {
             Spacer()
             Image(.chevronRight)
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(.primary.opacity(0.5))
 
         }
         .padding(.vertical, 4)

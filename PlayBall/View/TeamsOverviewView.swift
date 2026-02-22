@@ -104,7 +104,7 @@ private struct OverviewTeamCard: View {
 
             Text(name)
                 .font(.headline.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .shadow(radius: 2)
                 .padding(.horizontal, 12)
                 .multilineTextAlignment(.center)
@@ -115,7 +115,7 @@ private struct OverviewTeamCard: View {
                 .stroke(.white.opacity(0.12), lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.22), radius: 10, y: 6)
-        .environment(\.teamTheme, theme)
+        .teamThemed(theme)
         .modifier(ScaleFade(appeared: appeared))
     }
 }

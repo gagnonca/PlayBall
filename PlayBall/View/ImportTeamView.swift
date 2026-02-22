@@ -29,16 +29,16 @@ struct ImportTeamView: View {
                         // Icon
                         Image(systemName: "person.2.circle.fill")
                             .font(.system(size: 72))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.primary)
 
                         // Title
                         VStack(spacing: 8) {
                             Text("Import Team")
                                 .font(.title.bold())
-                                .foregroundStyle(.white)
+                                .foregroundStyle(.primary)
                             Text("Enter a 6-character code from a PlayBall coach")
                                 .font(.subheadline)
-                                .foregroundStyle(.white.opacity(0.8))
+                                .foregroundStyle(.primary.opacity(0.8))
                                 .multilineTextAlignment(.center)
                         }
 
@@ -54,7 +54,7 @@ struct ImportTeamView: View {
                                 .padding()
                                 .frame(height: 72)
                                 .background(RoundedRectangle(cornerRadius: 16).fill(.white.opacity(0.15)))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(.primary)
                                 .onChange(of: code) { _, new in
                                     let filtered = String(
                                         new.uppercased()
@@ -94,7 +94,7 @@ struct ImportTeamView: View {
                                         }
                                     }
                                     .font(.headline)
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(.primary)
                                     .frame(maxWidth: .infinity)
                                     .frame(height: 52)
                                     .background(
@@ -118,7 +118,7 @@ struct ImportTeamView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { dismiss() }
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                 }
             }
             .task {
@@ -141,19 +141,19 @@ struct ImportTeamView: View {
                 } else {
                     Image(systemName: "sportscourt.fill")
                         .font(.system(size: 40))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(.primary.opacity(0.6))
                 }
 
                 Text(p.teamName)
                     .font(.title2.bold())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
 
                 HStack(spacing: 16) {
                     Label("\(p.playerCount) players", systemImage: "person.3")
                     Label("\(p.gameCount) games", systemImage: "calendar")
                 }
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(.primary.opacity(0.8))
 
                 if p.trainingShareCode != nil {
                     Label("Training sessions included", systemImage: "checkmark.circle.fill")
@@ -180,7 +180,7 @@ struct ImportTeamView: View {
                     }
                 }
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .frame(maxWidth: .infinity)
                 .frame(height: 52)
                 .background(RoundedRectangle(cornerRadius: 16).fill(.green))

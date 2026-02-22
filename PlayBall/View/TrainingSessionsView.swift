@@ -89,6 +89,7 @@ struct TrainingSessionsView: View {
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.primary)
                     }
+                    .buttonStyle(.plain)
                     .padding(.vertical, 8)
                 } else {
                     sessionsListView
@@ -216,7 +217,8 @@ struct TrainingSessionsView: View {
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.blue)
                 }
-                
+                .buttonStyle(.plain)
+
                 Button {
                     // Clear code and show entry again
                     UserDefaults.standard.removeObject(forKey: "shareCode_\(team.id.uuidString)")
@@ -226,6 +228,7 @@ struct TrainingSessionsView: View {
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.blue)
                 }
+                .buttonStyle(.plain)
             }
             .padding(.top, 4)
         }

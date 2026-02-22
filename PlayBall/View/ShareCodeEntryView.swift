@@ -30,17 +30,17 @@ struct ShareCodeEntryView: View {
                         // Icon
                         Image(systemName: "link.circle.fill")
                             .font(.system(size: 80))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.primary)
                         
                         // Title
                         VStack(spacing: 8) {
                             Text("Link Training Sessions")
                                 .font(.title.bold())
-                                .foregroundStyle(.white)
+                                .foregroundStyle(.primary)
                             
                             Text("Enter the 6-character share code from getplayball.app")
                                 .font(.subheadline)
-                                .foregroundStyle(.white.opacity(0.8))
+                                .foregroundStyle(.primary.opacity(0.8))
                                 .multilineTextAlignment(.center)
                         }
                         
@@ -58,7 +58,7 @@ struct ShareCodeEntryView: View {
                                     RoundedRectangle(cornerRadius: 16)
                                         .fill(.white.opacity(0.15))
                                 )
-                                .foregroundStyle(.white)
+                                .foregroundStyle(.primary)
                                 .onChange(of: shareCode) { oldValue, newValue in
                                     // Clean input - alphanumeric only, max 6 chars
                                     let filtered = newValue
@@ -101,6 +101,7 @@ struct ShareCodeEntryView: View {
                                         .fill(shareCode.count == 6 ? .blue : .gray)
                                 )
                             }
+                            .buttonStyle(.plain)
                             .disabled(shareCode.count != 6 || isLoading)
                         }
                         .padding(.horizontal, 40)
@@ -141,7 +142,7 @@ struct ShareCodeEntryView: View {
                     Button("Cancel") {
                         dismiss()
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                 }
             }
         }
@@ -218,7 +219,7 @@ struct InstructionRow: View {
         HStack(alignment: .top, spacing: 12) {
             Text(number)
                 .font(.body.weight(.bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .frame(width: 28, height: 28)
                 .background(
                     Circle()
@@ -232,17 +233,17 @@ struct InstructionRow: View {
                     HStack(spacing: 4) {
                         Text(text)
                             .font(.body)
-                            .foregroundStyle(.white.opacity(0.9))
+                            .foregroundStyle(.primary.opacity(0.9))
                         Image(systemName: "arrow.up.right.square")
                             .font(.caption)
-                            .foregroundStyle(.white.opacity(0.6))
+                            .foregroundStyle(.primary.opacity(0.6))
                     }
                 }
                 .buttonStyle(.plain)
             } else {
                 Text(text)
                     .font(.body)
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(.primary.opacity(0.9))
             }
         }
     }

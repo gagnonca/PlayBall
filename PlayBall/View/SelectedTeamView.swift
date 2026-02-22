@@ -114,7 +114,7 @@ struct RosterSection: View {
             VStack() {     
                 if players.isEmpty {
                     Text("No players yet.")
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.primary.opacity(0.7))
                 } else {
                     FlowLayout(items: players.sortedByName, spacing: 8) { player in
                         PlayerPill(name: player.name, tint: player.tint)

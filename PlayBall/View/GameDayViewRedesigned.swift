@@ -116,7 +116,8 @@ struct GameDayViewRedesigned: View {
                 maxSeconds: session.clockManager.periodLength,
                 currentElapsed: session.clockManager.elapsedSeconds,
                 maxQuarter: session.game.numberOfPeriods.rawValue,
-                currentQuarter: max(session.clockManager.currentQuarter, 1)
+                currentQuarter: max(session.clockManager.currentQuarter, 1),
+                gameFormat: session.game.numberOfPeriods
             ) { newSeconds, targetQuarter in
                 session.resyncTimer(to: newSeconds, inQuarter: targetQuarter)
             }

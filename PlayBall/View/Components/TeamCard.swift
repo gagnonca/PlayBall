@@ -54,12 +54,12 @@ struct TeamCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(team.name)
                             .font(.title2.bold())
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.primary)
                             .matchedGeometryEffect(id: "title-\(team.id)", in: namespace)
 
                         Text(seasonLabel)
                             .font(.subheadline)
-                            .foregroundStyle(.white.opacity(0.9))
+                            .foregroundStyle(.primary.opacity(0.9))
                     }
 
                     Spacer()
@@ -75,7 +75,7 @@ struct TeamCard: View {
                             Text("Next: \(next.date, format: .dateTime.month().day().hour().minute())")
                                 .font(.subheadline.weight(.medium))
                         }
-                        .foregroundStyle(.white.opacity(0.95))
+                        .foregroundStyle(.primary.opacity(0.95))
                     }
 
                     HStack(spacing: 6) {
@@ -84,11 +84,12 @@ struct TeamCard: View {
                         Text("\(team.games.count) game\(team.games.count == 1 ? "" : "s") scheduled")
                             .font(.subheadline)
                     }
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.primary.opacity(0.8))
                 }
             }
             .padding(20)
         }
+        .teamThemed(theme)
         .frame(height: 180)
         .clipShape(RoundedRectangle(cornerRadius: 24))
         .shadow(color: .black.opacity(0.2), radius: 10, y: 5)

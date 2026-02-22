@@ -25,14 +25,17 @@ struct GlassCard<Content: View>: View {
                     if let title, let sfSymbol {
                         Label(title, systemImage: sfSymbol)
                             .font(.headline.bold())
+                            .foregroundStyle(.primary)
                             .padding(.bottom, 4)
                     } else if let title {
                         Text(title)
                             .font(.headline.bold())
+                            .foregroundStyle(.primary)
                             .padding(.bottom, 4)
                     } else if let sfSymbol {
                         Image(systemName: sfSymbol)
                             .font(.headline.bold())
+                            .foregroundStyle(.primary)
                             .padding(.bottom, 4)
                     }
 
@@ -42,8 +45,9 @@ struct GlassCard<Content: View>: View {
                         Button(action: onButtonTap) {
                             Image(systemName: buttonSymbol)
                                 .font(.headline)
-                                .foregroundStyle(Color.primary)
+                                .foregroundStyle(.primary)
                         }
+                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.bottom, 4)

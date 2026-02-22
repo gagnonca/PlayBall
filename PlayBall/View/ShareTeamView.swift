@@ -39,12 +39,12 @@ struct ShareTeamView: View {
 
                             Text(team.name)
                                 .font(.title2.bold())
-                                .foregroundStyle(.white)
+                                .foregroundStyle(.primary)
 
                             if hasTrainingSessions {
                                 Label("Training sessions included", systemImage: "checkmark.circle.fill")
                                     .font(.caption.weight(.medium))
-                                    .foregroundStyle(.white.opacity(0.8))
+                                    .foregroundStyle(.primary.opacity(0.8))
                             }
                         }
 
@@ -73,13 +73,13 @@ struct ShareTeamView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Done") { dismiss() }
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                 }
                 if shareCode != nil {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Regenerate") { showingRegenerateConfirm = true }
                             .font(.caption)
-                            .foregroundStyle(.white.opacity(0.7))
+                            .foregroundStyle(.primary.opacity(0.7))
                     }
                 }
             }
@@ -115,11 +115,11 @@ struct ShareTeamView: View {
             VStack(spacing: 8) {
                 Text("Share Code")
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(.primary.opacity(0.7))
 
                 Text(code)
                     .font(.system(size: 40, weight: .bold, design: .monospaced))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                     .tracking(8)
                     .textSelection(.enabled)
             }
@@ -151,7 +151,7 @@ struct ShareTeamView: View {
                             Text("Share")
                                 .font(.caption.weight(.medium))
                         }
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.15)))
@@ -177,7 +177,7 @@ struct ShareTeamView: View {
                 Text(title)
                     .font(.caption.weight(.medium))
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(.primary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background(
@@ -192,13 +192,13 @@ struct ShareTeamView: View {
         HStack(alignment: .top, spacing: 12) {
             Text(number)
                 .font(.caption.bold())
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .frame(width: 22, height: 22)
                 .background(Circle().fill(.white.opacity(0.2)))
 
             Text(text)
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(.primary.opacity(0.85))
         }
     }
 
@@ -216,7 +216,7 @@ struct ShareTeamView: View {
                 }
             }
             .font(.headline)
-            .foregroundStyle(.white)
+            .foregroundStyle(.primary)
             .frame(maxWidth: .infinity)
             .frame(height: 54)
             .background(RoundedRectangle(cornerRadius: 16).fill(.blue))

@@ -25,15 +25,15 @@ struct SessionSectionCard: View {
                         HStack(spacing: 8) {
                             Text("\(index). Activity")
                                 .font(.title3.weight(.semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(.primary)
 
                             if let name = section.name, !name.isEmpty {
                                 Text("·")
                                     .font(.title3.weight(.semibold))
-                                    .foregroundStyle(.white.opacity(0.5))
+                                    .foregroundStyle(.primary.opacity(0.5))
                                 Text(name)
                                     .font(.subheadline)
-                                    .foregroundStyle(.white.opacity(0.8))
+                                    .foregroundStyle(.primary.opacity(0.8))
                             }
                         }
                     }
@@ -48,12 +48,12 @@ struct SessionSectionCard: View {
                                 Text("\(duration) min")
                                     .font(.caption.weight(.semibold))
                             }
-                            .foregroundStyle(.white.opacity(0.7))
+                            .foregroundStyle(.primary.opacity(0.7))
                         }
 
                         Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.7))
+                            .foregroundStyle(.primary.opacity(0.7))
                     }
                 }
             }
@@ -62,7 +62,7 @@ struct SessionSectionCard: View {
             // Type badge
             Text(section.type)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(
@@ -83,12 +83,12 @@ struct SessionSectionCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Objective")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.primary.opacity(0.7))
                         .textCase(.uppercase)
 
                     Text(objective)
                         .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.85))
+                        .foregroundStyle(.primary.opacity(0.85))
                 }
                 .padding()
                 .background(
@@ -102,12 +102,12 @@ struct SessionSectionCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Organization")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.primary.opacity(0.7))
                         .textCase(.uppercase)
 
                     Text(organization)
                         .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.85))
+                        .foregroundStyle(.primary.opacity(0.85))
                 }
                 .padding()
                 .background(
@@ -121,12 +121,12 @@ struct SessionSectionCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Guided Q&A")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.primary.opacity(0.7))
                         .textCase(.uppercase)
 
                     FormattedQAText(text: guidedQA)
                         .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.85))
+                        .foregroundStyle(.primary.opacity(0.85))
                 }
                 .padding()
                 .background(
@@ -140,12 +140,12 @@ struct SessionSectionCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Notes")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.primary.opacity(0.7))
                         .textCase(.uppercase)
 
                     Text(notes)
                         .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.85))
+                        .foregroundStyle(.primary.opacity(0.85))
                 }
                 .padding()
                 .background(
@@ -159,7 +159,7 @@ struct SessionSectionCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Player Actions")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.primary.opacity(0.7))
                         .textCase(.uppercase)
 
                     VStack(alignment: .leading, spacing: 6) {
@@ -167,11 +167,11 @@ struct SessionSectionCard: View {
                             HStack(alignment: .top, spacing: 8) {
                                 Image(systemName: "figure.run")
                                     .font(.caption2)
-                                    .foregroundStyle(.white.opacity(0.6))
+                                    .foregroundStyle(.primary.opacity(0.6))
                                     .frame(width: 16)
                                 Text(action)
                                     .font(.subheadline)
-                                    .foregroundStyle(.white.opacity(0.9))
+                                    .foregroundStyle(.primary.opacity(0.9))
                             }
                         }
                     }
@@ -188,7 +188,7 @@ struct SessionSectionCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Key Qualities")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.primary.opacity(0.7))
                         .textCase(.uppercase)
 
                     VStack(alignment: .leading, spacing: 6) {
@@ -200,7 +200,7 @@ struct SessionSectionCard: View {
                                     .frame(width: 16)
                                 Text(quality)
                                     .font(.subheadline)
-                                    .foregroundStyle(.white.opacity(0.9))
+                                    .foregroundStyle(.primary.opacity(0.9))
                             }
                         }
                     }
@@ -217,7 +217,7 @@ struct SessionSectionCard: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Variations")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.primary.opacity(0.7))
                         .textCase(.uppercase)
 
                     ForEach(Array(variations.enumerated()), id: \.element.id) { varIndex, variation in
@@ -245,12 +245,12 @@ struct VariationCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Variation \(index)")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(.primary.opacity(0.9))
 
             if let name = variation.name, !name.isEmpty {
                 Text(name)
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.primary.opacity(0.85))
             }
 
             // Image (if available)
@@ -263,11 +263,11 @@ struct VariationCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Objective")
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.primary.opacity(0.7))
                         .textCase(.uppercase)
                     Text(objective)
                         .font(.caption)
-                        .foregroundStyle(.white.opacity(0.8))
+                        .foregroundStyle(.primary.opacity(0.8))
                 }
             }
 
@@ -276,11 +276,11 @@ struct VariationCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Organization")
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.primary.opacity(0.7))
                         .textCase(.uppercase)
                     Text(organization)
                         .font(.caption)
-                        .foregroundStyle(.white.opacity(0.8))
+                        .foregroundStyle(.primary.opacity(0.8))
                 }
             }
 
@@ -289,11 +289,11 @@ struct VariationCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Notes")
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.primary.opacity(0.7))
                         .textCase(.uppercase)
                     Text(notes)
                         .font(.caption)
-                        .foregroundStyle(.white.opacity(0.8))
+                        .foregroundStyle(.primary.opacity(0.8))
                 }
             }
 
@@ -302,10 +302,10 @@ struct VariationCard: View {
                     ForEach(actions, id: \.self) { action in
                         HStack(alignment: .top, spacing: 6) {
                             Text("•")
-                                .foregroundStyle(.white.opacity(0.6))
+                                .foregroundStyle(.primary.opacity(0.6))
                             Text(action)
                                 .font(.caption)
-                                .foregroundStyle(.white.opacity(0.8))
+                                .foregroundStyle(.primary.opacity(0.8))
                         }
                     }
                 }
@@ -314,7 +314,7 @@ struct VariationCard: View {
             if let guidedQA = variation.guidedQA, !guidedQA.isEmpty {
                 FormattedQAText(text: guidedQA)
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.75))
+                    .foregroundStyle(.primary.opacity(0.75))
             }
         }
         .padding(12)

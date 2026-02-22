@@ -18,10 +18,10 @@ struct FormattedQAText: View {
                         HStack(alignment: .top, spacing: 6) {
                             Text("Q\(item.number):")
                                 .font(.subheadline.weight(.bold))
-                                .foregroundStyle(.white.opacity(0.9))
+                                .foregroundStyle(.primary.opacity(0.9))
                             Text(question)
                                 .font(.subheadline)
-                                .foregroundStyle(.white.opacity(0.9))
+                                .foregroundStyle(.primary.opacity(0.9))
                         }
                     }
 
@@ -29,10 +29,10 @@ struct FormattedQAText: View {
                         HStack(alignment: .top, spacing: 6) {
                             Text("A\(item.number):")
                                 .font(.subheadline.weight(.bold))
-                                .foregroundStyle(.white.opacity(0.7))
+                                .foregroundStyle(.primary.opacity(0.7))
                             Text(answer)
                                 .font(.subheadline)
-                                .foregroundStyle(.white.opacity(0.8))
+                                .foregroundStyle(.primary.opacity(0.8))
                         }
                     }
                 }

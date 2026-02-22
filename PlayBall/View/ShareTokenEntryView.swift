@@ -29,17 +29,17 @@ struct ShareTokenEntryView: View {
                         // Icon
                         Image(systemName: "link.circle.fill")
                             .font(.system(size: 80))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.primary)
                         
                         // Title
                         VStack(spacing: 8) {
                             Text("Link Training Sessions")
                                 .font(.title.bold())
-                                .foregroundStyle(.white)
+                                .foregroundStyle(.primary)
                             
                             Text("Enter the share token from getplayball.app")
                                 .font(.subheadline)
-                                .foregroundStyle(.white.opacity(0.8))
+                                .foregroundStyle(.primary.opacity(0.8))
                                 .multilineTextAlignment(.center)
                         }
                         
@@ -57,7 +57,7 @@ struct ShareTokenEntryView: View {
                                     RoundedRectangle(cornerRadius: 16)
                                         .fill(.white.opacity(0.15))
                                 )
-                                .foregroundStyle(.white)
+                                .foregroundStyle(.primary)
                                 .onChange(of: shareToken) { oldValue, newValue in
                                     // Remove whitespace
                                     shareToken = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -84,7 +84,7 @@ struct ShareTokenEntryView: View {
                                     }
                                 }
                                 .font(.headline)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(.primary)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 50)
                                 .background(
@@ -132,7 +132,7 @@ struct ShareTokenEntryView: View {
                     Button("Cancel") {
                         dismiss()
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                 }
             }
         }
