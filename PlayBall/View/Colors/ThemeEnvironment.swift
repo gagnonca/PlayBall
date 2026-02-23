@@ -32,15 +32,13 @@ extension TeamTheme {
 }
 
 extension View {
-    /// Sets the team theme environment key **and** the preferred color scheme
-    /// so all semantic colors (.primary, .secondary) adapt automatically.
+    /// Sets the team theme environment key and local color scheme so semantic
+    /// colors (.primary, .secondary) adapt to the gradient — without overriding
+    /// the system-wide light/dark preference.
     func teamThemed(_ theme: TeamTheme) -> some View {
-        let cs = theme.colorScheme
-        return self
+        self
             .environment(\.teamTheme, theme)
-            .environment(\.colorScheme, cs)   // SwiftUI semantic colors (Color.primary etc.)
-            .preferredColorScheme(cs)          // UIKit trait collection (nav bar title, system UI)
-            .toolbarColorScheme(cs, for: .navigationBar) // belt-and-suspenders for nav bar
+            .environment(\.colorScheme, theme.colorScheme)
     }
 }
 

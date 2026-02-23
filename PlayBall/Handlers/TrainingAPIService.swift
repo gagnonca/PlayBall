@@ -15,7 +15,23 @@ class TrainingAPIService {
     private let session = URLSession.shared
     
     private init() {}
-    
+
+    // MARK: - Session List Cache
+
+    private func cacheKey(for shareCode: String) -> String {
+        "sessionListCache_\(shareCode)"
+    }
+
+    func cachedSessionList(for shareCode: String) -> SessionListResponse? {
+        guard let data = UserDefaults.standard.data(forKey: cacheKey(for: shareCode)) else { return nil }
+        return try? JSONDecoder().decode(SessionListResponse.self, from: data)
+    }
+
+    private func cacheSessionList(_ response: SessionListResponse, for shareCode: String) {
+        guard let data = try? JSONEncoder().encode(response) else { return }
+        UserDefaults.standard.set(data, forKey: cacheKey(for: shareCode))
+    }
+
     // MARK: - Fetch Session List (Lightweight)
     
     func fetchSessionList(shareCode: String) async throws -> SessionListResponse {
@@ -79,7 +95,8 @@ class TrainingAPIService {
                     message: listResponse.message ?? "Unknown error"
                 )
             }
-            
+
+            cacheSessionList(listResponse, for: shareCode)
             return listResponse
             
         } catch let decodingError as DecodingError {

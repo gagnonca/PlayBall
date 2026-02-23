@@ -12,10 +12,11 @@ struct SelectedTeamView: View {
     @State private var showingGameCreation = false
 
     var body: some View {
-//        ScrollView {
+        GeometryReader { proxy in
             VStack(spacing: 16) {
                 GamesSection(
                     games: team.games,
+                    availableHeight: proxy.size.height,
                     addNewGame: {
                         showingGameCreation = true
                     },
@@ -29,10 +30,7 @@ struct SelectedTeamView: View {
             }
             .padding(.top, 16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-
-        
-//        }
-//        .padding(.top, 32)
+        }
         .fullScreenCover(isPresented: $showingGameCreation) {
             GameAddView(team: team)
         }
@@ -41,6 +39,7 @@ struct SelectedTeamView: View {
 
 struct GamesSection: View {
     var games: [Game]
+    var availableHeight: CGFloat
     
     private var sortedGames: [Game] {
         games.sorted { $0.date < $1.date }
@@ -54,13 +53,10 @@ struct GamesSection: View {
     // Measure a single row height; provide a sensible default fallback
     @State private var rowHeight: CGFloat = 44
 
-    // Derive the target max visible rows from available screen height and dynamic type.
-    // We aim to use roughly 40% of the screen height for the games list, then convert to rows.
+    // Derive the target max visible rows from the available height and dynamic type.
+    // We aim to use roughly 40% of the available height for the games list, then convert to rows.
     private var maxVisibleRows: CGFloat {
-        // Base target: 40% of screen height for the list area
-        let screenHeight = UIScreen.main.bounds.height
-        let targetHeight = screenHeight * 0.40
-
+        let targetHeight = availableHeight * 0.40
         let rows = max(targetHeight / max(rowHeight, 1), 1)
         return rows + 0.5
     }
@@ -131,12 +127,14 @@ struct RosterSection: View {
             Game(name: "Game 1", date: Date(), availablePlayers: []),
             Game(name: "Game 2", date: Date(), availablePlayers: [])
         ],
+        availableHeight: 600,
         addNewGame: {},
         destination: { _ in AnyView(EmptyView()) }
     )
     
     GamesSection(
         games: [],
+        availableHeight: 600,
         addNewGame: {},
         destination: { _ in AnyView(EmptyView()) }
     )

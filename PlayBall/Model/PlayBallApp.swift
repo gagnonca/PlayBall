@@ -15,7 +15,6 @@ struct PlayBallApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(pendingImportCode: $pendingImportCode)
-                .teamThemed(.default)
                 .onOpenURL { url in
                     // playball://import-team?code=XXXXXX
                     guard url.scheme == "playball",

@@ -116,7 +116,12 @@ private struct GameDetailsSection: View {
     var body: some View {
         Section {
             TextField("Game Name", text: $game.name)
-            DatePicker("Date", selection: $game.date, displayedComponents: [.date])
+            DatePicker("Date & Time", selection: $game.date, displayedComponents: [.date, .hourAndMinute])
+            Picker("Location", selection: $game.isHome) {
+                Text("Home").tag(true)
+                Text("Away").tag(false)
+            }
+            .pickerStyle(.segmented)
         } header: {
             Text("Game Details")
         }
@@ -299,8 +304,23 @@ private struct GameSettingsSection: View {
                 }
 
                 Text(game.substitutionStyle == .long
-                     ? "Players rotate fewer times, with longer shifts."
-                     : "Players rotate more frequently, with shorter shifts.")
+                     ? "Minimum substitutions — Longer time on the field before rotating."
+                     : "More frequent substitutions - Shorter time on the field before rotating.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            VStack(alignment: .leading, spacing: 8) {
+                Stepper(
+                    "Players subbed per interval: \(game.subsPerInterval ?? game.playersOnField)",
+                    value: Binding(
+                        get: { game.subsPerInterval ?? game.playersOnField },
+                        set: { game.subsPerInterval = $0 }
+                    ),
+                    in: 1...game.playersOnField
+                )
+
+                Text("How many players swap out at each substitution. All options keep play time equal.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

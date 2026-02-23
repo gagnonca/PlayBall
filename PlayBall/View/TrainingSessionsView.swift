@@ -108,16 +108,15 @@ struct TrainingSessionsView: View {
             )
         }
         .task {
-            print("👀 [TrainingView] View appeared for team: \(team.name)")
-            print("👀 [TrainingView] Team ID: \(team.id)")
-            print("👀 [TrainingView] Is linked: \(isLinked)")
-            print("👀 [TrainingView] Share code: \(shareCode ?? "nil")")
-            print("👀 [TrainingView] Session list: \(sessionList?.teamName ?? "nil")")
-            
-            if isLinked && sessionList == nil {
-                print("🔄 [TrainingView] Auto-refreshing on first load")
-                await refresh()
+            guard isLinked, let code = shareCode else { return }
+
+            // Show cached data immediately (instant, no loading spinner)
+            if sessionList == nil, let cached = TrainingAPIService.shared.cachedSessionList(for: code) {
+                sessionList = cached
             }
+
+            // Refresh in the background — only show spinner if there's nothing to display yet
+            await refresh(showSpinner: sessionList == nil)
         }
     }
     
@@ -325,17 +324,17 @@ struct TrainingSessionsView: View {
     }
     
     // MARK: - Refresh
-    
-    private func refresh() async {
+
+    private func refresh(showSpinner: Bool = true) async {
         guard let code = shareCode else {
             print("⚠️ [TrainingView] No share code found for team \(team.id)")
             return
         }
-        
+
         print("🔄 [TrainingView] Starting refresh for team: \(team.name)")
         print("🔄 [TrainingView] Share code: \(code)")
-        
-        isLoading = true
+
+        if showSpinner { isLoading = true }
         errorMessage = nil
         
         do {
