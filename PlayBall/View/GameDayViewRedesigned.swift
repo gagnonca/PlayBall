@@ -19,8 +19,7 @@ struct GameDayViewRedesigned: View {
     @State private var shouldDeleteGame = false
     
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.teamTheme) private var theme
-    
+
     init(game: Binding<Game>, team: Team) {
         _game = game
         self.team = team
@@ -28,37 +27,34 @@ struct GameDayViewRedesigned: View {
     }
     
     var body: some View {
-        ZStack {
-            ColorGradient()
-            
-            VStack(spacing: 0) {
-                // HERO COUNTDOWN SECTION
-                HeroCountdownSection(clock: session.clockManager)
-                    .padding(.top, 8)
+        VStack(spacing: 0) {
+            // HERO COUNTDOWN SECTION
+            HeroCountdownSection(clock: session.clockManager)
+                .padding(.top, 8)
 
-                // NEXT PLAYERS SECTION (Prominent)
-                if !session.substitutionState.nextPlayers.isEmpty {
-                    NextPlayersSection(state: session.substitutionState)
-                        .padding(.top, 16)
-                }
-
-                // COMPACT CLOCK & CURRENT PLAYERS
-                CompactGameInfoSection(
-                    clock: session.clockManager,
-                    state: session.substitutionState,
-                    numberOfPeriods: session.game.numberOfPeriods,
-                    onTogglePlayPause: { session.togglePlayPause() }
-                )
-                .padding(.top, 16)
-                
-                // FLEXIBLE SPACER - pushes "Swipe up" to bottom
-                Spacer(minLength: 20)
-                
-                // GESTURE HINT (pinned to bottom)
-                swipeUpHint
-                    .padding(.bottom, 20) // Safe area padding
+            // NEXT PLAYERS SECTION (Prominent)
+            if !session.substitutionState.nextPlayers.isEmpty {
+                NextPlayersSection(state: session.substitutionState)
+                    .padding(.top, 16)
             }
+
+            // COMPACT CLOCK & CURRENT PLAYERS
+            CompactGameInfoSection(
+                clock: session.clockManager,
+                state: session.substitutionState,
+                numberOfPeriods: session.game.numberOfPeriods,
+                onTogglePlayPause: { session.togglePlayPause() }
+            )
+            .padding(.top, 16)
+
+            // FLEXIBLE SPACER - pushes "Swipe up" to bottom
+            Spacer(minLength: 20)
+
+            // GESTURE HINT (pinned to bottom)
+            swipeUpHint
+                .padding(.bottom, 20)
         }
+        .background(Color(.systemGroupedBackground).ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -182,11 +178,16 @@ struct NextPlayersSection: View {
 struct HeroCountdownSection: View {
     @ObservedObject var clock: GameClockManager
     @Environment(\.teamTheme) private var theme
-    
+
     var body: some View {
-        GlassCard {
+        ZStack {
+            LinearGradient(
+                colors: [theme.start, theme.end],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+
             VStack(spacing: 8) {
-                // Countdown timer (Large but not overwhelming)
                 Text(clock.subRemainingSeconds.timeFormatted)
                     .font(.system(size: 72, weight: .bold, design: .rounded))
                     .monospacedDigit()
@@ -201,9 +202,12 @@ struct HeroCountdownSection: View {
                     .tracking(2)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 150)
         }
-        .shadow(color: .black.opacity(0.1), radius: 20, y: 10)
+        .environment(\.colorScheme, theme.colorScheme)
+        .frame(height: 180)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .shadow(color: .black.opacity(0.2), radius: 10, y: 5)
+        .padding(.horizontal)
         .countdownUrgency(seconds: clock.subRemainingSeconds)
     }
 }

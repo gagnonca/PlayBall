@@ -14,6 +14,9 @@ struct TeamDetailView: View {
 
     @State private var coach = Coach.shared
     @State private var selectedTeamID: UUID
+    @State private var carouselPosition: UUID?
+    @State private var carouselReady = false     // gates write-backs until initial scroll settles
+    @Namespace private var detailNamespace       // local namespace keeps carousel cards out of hero animation
     @State private var showingGameCreation = false
     @State private var showingEditTeam = false
     @State private var showingShareTeam = false
@@ -24,7 +27,9 @@ struct TeamDetailView: View {
         self._team = team
         self.namespace = namespace
         self._navigationPath = navigationPath
-        self._selectedTeamID = State(initialValue: team.wrappedValue.id)
+        let id = team.wrappedValue.id
+        self._selectedTeamID = State(initialValue: id)
+        self._carouselPosition = State(initialValue: id)
     }
 
     // MARK: - Derived state
@@ -167,26 +172,37 @@ struct TeamDetailView: View {
     private var heroSection: some View {
         if activeTeams.count > 1 {
             // Peek carousel — the edge of the next card is the swipe affordance
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
-                    ForEach(activeTeams) { t in
-                        TeamCard(team: t, namespace: namespace)
-                            .frame(width: UIScreen.main.bounds.width - 48)
-                            .scrollTransition(.interactive) { content, phase in
-                                content.scaleEffect(phase.isIdentity ? 1 : 0.95)
-                            }
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(activeTeams) { t in
+                            // detailNamespace keeps these cards out of the HomeView hero animation
+                            TeamCard(team: t, namespace: detailNamespace)
+                                .id(t.id)
+                                .frame(width: UIScreen.main.bounds.width - 48)
+                                .scrollTransition(.interactive) { content, phase in
+                                    content.scaleEffect(phase.isIdentity ? 1 : 0.95)
+                                }
+                        }
                     }
+                    .scrollTargetLayout()
                 }
-                .scrollTargetLayout()
+                .contentMargins(.horizontal, 16, for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $carouselPosition)
+                .scrollClipDisabled()
+                .frame(height: 180)
+                .onChange(of: carouselPosition) { _, newID in
+                    // Only update content after initial scroll has settled
+                    guard carouselReady, let id = newID else { return }
+                    selectedTeamID = id
+                }
+                .task {
+                    // Force-scroll to the tapped team before allowing write-backs
+                    proxy.scrollTo(selectedTeamID, anchor: .leading)
+                    carouselReady = true
+                }
             }
-            .contentMargins(.horizontal, 16, for: .scrollContent)
-            .scrollTargetBehavior(.viewAligned)
-            .scrollPosition(id: Binding<UUID?>(
-                get: { selectedTeamID },
-                set: { if let id = $0 { selectedTeamID = id } }
-            ))
-            .scrollClipDisabled()
-            .frame(height: 180)
         } else {
             // Single team — keep matched geometry transition from home
             TeamCard(team: selectedTeam, namespace: namespace)
@@ -323,20 +339,20 @@ struct GameRowCard: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            // Date badge tinted with home/away kit color
+            // Date badge — neutral so it reads in any light/dark mode
             VStack(spacing: 2) {
                 Text(dateComponents.month)
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(kitColor.opacity(0.8))
+                    .foregroundStyle(.secondary)
                 Text(dateComponents.day)
                     .font(.title3.bold())
-                    .foregroundStyle(kitColor)
+                    .foregroundStyle(.primary)
             }
             .frame(width: 50)
             .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(kitColor.opacity(isPast ? 0.15 : 0.25))
+                    .fill(.primary.opacity(isPast ? 0.06 : 0.1))
             )
 
             VStack(alignment: .leading, spacing: 4) {
@@ -345,12 +361,13 @@ struct GameRowCard: View {
                         .font(.body.weight(.semibold))
                         .foregroundStyle(.primary)
 
+                    // Solid fill badge: WCAG luminance picks white/black text for any kit color
                     Text(game.isHome ? "HOME" : "AWAY")
                         .font(.caption2.weight(.bold))
-                        .foregroundStyle(kitColor)
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 2)
-                        .background(Capsule().fill(kitColor.opacity(0.15)))
+                        .foregroundStyle(kitColor.luminance > 0.35 ? Color.black : Color.white)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(kitColor))
                 }
 
                 HStack(spacing: 6) {
@@ -397,7 +414,7 @@ struct GameRowCard: View {
         ],
         games: [
             Game(name: "Game 1", date: Date().addingTimeInterval(86400 * 7), availablePlayers: []),
-            Game(name: "Game 2", date: Date().addingTimeInterval(86400 * 14), availablePlayers: []),
+            Game(name: "Game 2", date: Date().addingTimeInterval(86400 * 14), isHome:false, availablePlayers: []),
             Game(name: "Game 3", date: Date().addingTimeInterval(-86400), availablePlayers: [])
         ],
         colors: Team.TeamColors(homeHex: "#40A02B", awayHex: "#8839EF"),

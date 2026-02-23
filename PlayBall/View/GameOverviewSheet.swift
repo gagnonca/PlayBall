@@ -18,17 +18,9 @@ struct GameOverviewSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                // Background with subtle gradient
-                LinearGradient(
-                    colors: [
-                        theme.start.opacity(0.1),
-                        theme.end.opacity(0.1)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
-                
+                Color(.systemGroupedBackground)
+                    .ignoresSafeArea()
+
                 ScrollViewReader { proxy in
                     ScrollView {
                         VStack(spacing: 0) {
