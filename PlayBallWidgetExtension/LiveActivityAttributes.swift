@@ -24,7 +24,7 @@ struct PlayBallWidgetLiveActivityAttributes: ActivityAttributes {
         var isRunning: Bool
         /// When running, the Date at which the current period started (= now − currentTime).
         /// Nil when paused. Used by the widget to drive a live-updating elapsed timer.
-        var clockAnchor: Date?
+        var clockAnchor: Date? = nil
     }
 }
 

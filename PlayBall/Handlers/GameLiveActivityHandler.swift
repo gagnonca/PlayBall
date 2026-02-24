@@ -35,6 +35,11 @@ final class GameLiveActivityHandler {
             periodLabel: periodLabel
         )
 
+        // End any orphaned activities from a previous session before starting fresh
+        for orphan in Activity<PlayBallWidgetLiveActivityAttributes>.activities {
+            Task { await orphan.end(nil, dismissalPolicy: .immediate) }
+        }
+
         let clockAnchor: Date? = isRunning ? Date().addingTimeInterval(-currentTime) : nil
         let state = PlayBallWidgetLiveActivityAttributes.ContentState(
             currentTime: currentTime,

@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct GameDayViewWrapperRedesigned: View {
+struct GameDayViewWrapper: View {
     let gameID: UUID
     @Binding var team: Team
 
@@ -20,7 +20,7 @@ struct GameDayViewWrapperRedesigned: View {
 
     var body: some View {
         if let index = team.games.firstIndex(where: { $0.id == gameID }) {
-            GameDayViewRedesigned(game: $team.games[index], team: team)
+            GameDayView(game: $team.games[index], team: team)
                 .environment(\.teamTheme, theme)
         } else {
             Text("Game not found or deleted.")

@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct GameDayViewRedesigned: View {
+struct GameDayView: View {
     @Binding var game: Game
     let team: Team
     
@@ -142,8 +142,8 @@ struct GameDayViewRedesigned: View {
             session.togglePlayPause()
         }
         .onDisappear {
-            session.endLiveActivity()
             if shouldDeleteGame {
+                session.endLiveActivity()
                 session.team.removeGame(session.game)
                 Coach.shared.updateTeam(session.team)
             }
@@ -325,13 +325,102 @@ struct CountdownUrgencyModifier: ViewModifier {
     }
 }
 
+// MARK: - Timer Resync Sheet
+
+struct TimerResyncSheet: View {
+    let maxSeconds: Int
+    let currentElapsed: Int
+    let maxQuarter: Int
+    let currentQuarter: Int
+    let gameFormat: GameFormat
+    let onSave: (Int, Int) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var selectedMinutes: Int = 0
+    @State private var selectedSeconds: Int = 0
+    @State private var selectedQuarter: Int = 1
+
+    private var maxMinutes: Int {
+        maxSeconds / 60
+    }
+    private var maxSecondsForSelectedMinute: Int {
+        if selectedMinutes == maxMinutes {
+            return maxSeconds % 60
+        } else {
+            return 59
+        }
+    }
+
+    var body: some View {
+        NavigationView {
+            VStack {
+                Picker(gameFormat.displayName, selection: $selectedQuarter) {
+                    ForEach(1...maxQuarter, id: \.self) { q in
+                        Text("\(gameFormat == .quarter ? "Q" : "H")\(q)").tag(q)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+
+                HStack {
+                    Picker("Minutes", selection: $selectedMinutes) {
+                        ForEach(0...maxMinutes, id: \.self) { minute in
+                            Text("\(minute) min").tag(minute)
+                        }
+                    }
+                    .pickerStyle(WheelPickerStyle())
+                    .frame(maxWidth: .infinity)
+
+                    Picker("Seconds", selection: $selectedSeconds) {
+                        ForEach(0...maxSecondsForSelectedMinute, id: \.self) { second in
+                            Text("\(second) sec").tag(second)
+                        }
+                    }
+                    .pickerStyle(WheelPickerStyle())
+                    .frame(maxWidth: .infinity)
+                }
+                .padding()
+                Spacer()
+            }
+            .navigationTitle("Resync Timer")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        let total = selectedMinutes * 60 + selectedSeconds
+                        onSave(total, selectedQuarter)
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") {
+                        dismiss()
+                    }
+                }
+            }
+            .onAppear {
+                selectedQuarter = min(max(currentQuarter, 1), maxQuarter)
+                let minutes = currentElapsed / 60
+                let seconds = currentElapsed % 60
+                if minutes <= maxMinutes {
+                    selectedMinutes = minutes
+                    selectedSeconds = seconds <= (minutes == maxMinutes ? maxSeconds % 60 : 59) ? seconds : 0
+                } else {
+                    selectedMinutes = maxMinutes
+                    selectedSeconds = maxSeconds % 60
+                }
+            }
+        }
+    }
+}
+
 // MARK: - Preview
 
 #Preview {
     @Previewable @State var game = Coach.previewCoach.teams.first!.games.first!
     
     NavigationStack {
-        GameDayViewRedesigned(
+        GameDayView(
             game: $game,
             team: Coach.previewCoach.teams.first!
         )

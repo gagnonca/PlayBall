@@ -245,7 +245,7 @@ struct ImprovedGamesSection: View {
                         NavigationLink {
                             if let index = team.games.firstIndex(where: { $0.id == game.id }) {
                                 let _ = index
-                                GameDayViewWrapperRedesigned(gameID: game.id, team: $team)
+                                GameDayViewWrapper(gameID: game.id, team: $team)
                             }
                         } label: {
                             GameRowCard(game: game, isPast: false)
@@ -278,7 +278,7 @@ struct ImprovedGamesSection: View {
                             NavigationLink {
                                 if let index = team.games.firstIndex(where: { $0.id == game.id }) {
                                     let _ = index
-                                    GameDayViewWrapperRedesigned(gameID: game.id, team: $team)
+                                    GameDayViewWrapper(gameID: game.id, team: $team)
                                 }
                             } label: {
                                 GameRowCard(game: game, isPast: true)
@@ -408,5 +408,29 @@ struct GameRowCard: View {
 
     return NavigationStack {
         TeamDetailView(team: $mockTeam, namespace: namespace, navigationPath: $path)
+    }
+}
+
+// MARK: - Roster Section
+
+struct RosterSection: View {
+    var players: [Player]
+
+    var body: some View {
+        GlassCard(
+            title: "Roster",
+            sfSymbol: "person.3.fill"
+        ) {
+            VStack {
+                if players.isEmpty {
+                    Text("No players yet.")
+                        .foregroundStyle(.primary.opacity(0.7))
+                } else {
+                    FlowLayout(items: players.sortedByName, spacing: 8) { player in
+                        PlayerPill(name: player.name, tint: player.tint)
+                    }
+                }
+            }
+        }
     }
 }
