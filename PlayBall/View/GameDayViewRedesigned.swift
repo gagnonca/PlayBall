@@ -19,6 +19,7 @@ struct GameDayViewRedesigned: View {
     @State private var shouldDeleteGame = false
     
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     init(game: Binding<Game>, team: Team) {
         _game = game
@@ -133,6 +134,12 @@ struct GameDayViewRedesigned: View {
         }
         .onChange(of: game) {
             session.applyGameChanges(game)
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            session.handleScenePhaseChange(newPhase)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .playBallToggleClock)) { _ in
+            session.togglePlayPause()
         }
         .onDisappear {
             session.endLiveActivity()

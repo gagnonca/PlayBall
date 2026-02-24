@@ -13,40 +13,36 @@ struct TeamDetailView: View {
     @Binding var navigationPath: NavigationPath
 
     @State private var coach = Coach.shared
-    @State private var selectedTeamID: UUID
-    @State private var carouselPosition: UUID?
-    @State private var carouselReady = false     // gates write-backs until initial scroll settles
-    @Namespace private var detailNamespace       // local namespace keeps carousel cards out of hero animation
+    @State private var selectedTeamID: UUID? = nil   // nil → use team.id on first render
+    @Namespace private var detailNamespace             // isolates page cards from hero animation
     @State private var showingGameCreation = false
     @State private var showingEditTeam = false
     @State private var showingShareTeam = false
     @State private var showingDeleteConfirmation = false
     @Environment(\.dismiss) private var dismiss
 
-    init(team: Binding<Team>, namespace: Namespace.ID, navigationPath: Binding<NavigationPath>) {
-        self._team = team
-        self.namespace = namespace
-        self._navigationPath = navigationPath
-        let id = team.wrappedValue.id
-        self._selectedTeamID = State(initialValue: id)
-        self._carouselPosition = State(initialValue: id)
-    }
+    // No custom init — synthesized init handles @Binding params without touching wrappedValue
 
     // MARK: - Derived state
+
+    /// Safe: evaluates team.id during rendering, never in init
+    private var effectiveSelectedTeamID: UUID {
+        selectedTeamID ?? team.id
+    }
 
     private var activeTeams: [Team] {
         coach.teams.filter { $0.isActive }
     }
 
     private var selectedTeam: Team {
-        coach.teams.first { $0.id == selectedTeamID } ?? team
+        coach.teams.first { $0.id == effectiveSelectedTeamID } ?? team
     }
 
     private var selectedTeamBinding: Binding<Team> {
         Binding(
-            get: { self.coach.teams.first { $0.id == self.selectedTeamID } ?? self.team },
+            get: { self.coach.teams.first { $0.id == self.effectiveSelectedTeamID } ?? self.team },
             set: { updated in
-                if let idx = self.coach.teams.firstIndex(where: { $0.id == self.selectedTeamID }) {
+                if let idx = self.coach.teams.firstIndex(where: { $0.id == self.effectiveSelectedTeamID }) {
                     self.coach.teams[idx] = updated
                 }
             }
@@ -56,13 +52,21 @@ struct TeamDetailView: View {
     // UserDefaults-backed so it automatically reflects the correct value per team
     private var trainingDismissedBinding: Binding<Bool> {
         Binding(
-            get: { UserDefaults.standard.bool(forKey: "trainingDismissed_\(self.selectedTeamID.uuidString)") },
-            set: { UserDefaults.standard.set($0, forKey: "trainingDismissed_\(self.selectedTeamID.uuidString)") }
+            get: { UserDefaults.standard.bool(forKey: "trainingDismissed_\(self.effectiveSelectedTeamID.uuidString)") },
+            set: { UserDefaults.standard.set($0, forKey: "trainingDismissed_\(self.effectiveSelectedTeamID.uuidString)") }
         )
     }
 
     private var isTrainingLinked: Bool {
-        UserDefaults.standard.string(forKey: "shareCode_\(selectedTeamID.uuidString)") != nil
+        UserDefaults.standard.string(forKey: "shareCode_\(effectiveSelectedTeamID.uuidString)") != nil
+    }
+
+    /// Binding<UUID> for TabView selection, derived from optional selectedTeamID
+    private var selectionBinding: Binding<UUID> {
+        Binding(
+            get: { effectiveSelectedTeamID },
+            set: { selectedTeamID = $0 }
+        )
     }
 
     private func theme(for t: Team) -> TeamTheme {
@@ -93,8 +97,8 @@ struct TeamDetailView: View {
                     )
                     RosterSection(players: selectedTeam.players)
                 }
-                .id(selectedTeamID)
-                .animation(.easeInOut(duration: 0.2), value: selectedTeamID)
+                .id(effectiveSelectedTeamID)
+                .animation(.easeInOut(duration: 0.2), value: effectiveSelectedTeamID)
             }
             .padding(.top, 8)
             .padding(.bottom, 40)
@@ -171,38 +175,17 @@ struct TeamDetailView: View {
     @ViewBuilder
     private var heroSection: some View {
         if activeTeams.count > 1 {
-            // Peek carousel — the edge of the next card is the swipe affordance
-            ScrollViewReader { proxy in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
-                        ForEach(activeTeams) { t in
-                            // detailNamespace keeps these cards out of the HomeView hero animation
-                            TeamCard(team: t, namespace: detailNamespace)
-                                .id(t.id)
-                                .frame(width: UIScreen.main.bounds.width - 48)
-                                .scrollTransition(.interactive) { content, phase in
-                                    content.scaleEffect(phase.isIdentity ? 1 : 0.95)
-                                }
-                        }
-                    }
-                    .scrollTargetLayout()
-                }
-                .contentMargins(.horizontal, 16, for: .scrollContent)
-                .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $carouselPosition)
-                .scrollClipDisabled()
-                .frame(height: 180)
-                .onChange(of: carouselPosition) { _, newID in
-                    // Only update content after initial scroll has settled
-                    guard carouselReady, let id = newID else { return }
-                    selectedTeamID = id
-                }
-                .task {
-                    // Force-scroll to the tapped team before allowing write-backs
-                    proxy.scrollTo(selectedTeamID, anchor: .leading)
-                    carouselReady = true
+            // Paged TabView — dot indicators show which team is selected
+            TabView(selection: selectionBinding) {
+                ForEach(activeTeams) { t in
+                    // detailNamespace isolates cards from the HomeView hero animation
+                    TeamCard(team: t, namespace: detailNamespace)
+                        .padding(.horizontal)
+                        .tag(t.id)
                 }
             }
+            .tabViewStyle(.page(indexDisplayMode: .always))
+            .frame(height: 210)     // 180 card + ~30 for dot indicators
         } else {
             // Single team — keep matched geometry transition from home
             TeamCard(team: selectedTeam, namespace: namespace)

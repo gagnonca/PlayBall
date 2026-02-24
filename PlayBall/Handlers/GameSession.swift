@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import UIKit
 
 /// A live representation of an in-progress game, used to drive GameDayView.
 /// Combines game rules, substitution state, and clock control.
@@ -21,6 +22,7 @@ final class GameSession: ObservableObject, Identifiable {
     @Published var clockManager: GameClockManager
     
     let liveActivityHandler = GameLiveActivityHandler()
+    private var backgroundTaskID: UIBackgroundTaskIdentifier = .invalid
     
     init(game: Game, team: Team) {
         self.game = game
@@ -157,11 +159,16 @@ extension GameSession {
     func startLiveActivityIfNeeded() {
         guard !liveActivityHandler.isActive else { return }
         liveActivityHandler.startLiveActivity(
+            homeColorHex: team.colors?.homeHex ?? "#40A02B",
+            awayColorHex: team.colors?.awayHex ?? "#8839EF",
+            gameName: game.name,
+            periodLabel: game.numberOfPeriods == .quarter ? "Q" : "H",
             currentTime: totalElapsedTime,
             periodLength: periodLength,
             currentQuarter: currentQuarter,
             nextPlayers: nextPlayers,
-            nextSubCountdown: nextSubCountdown
+            nextSubCountdown: nextSubCountdown,
+            isRunning: clockManager.isRunning
         )
     }
 
@@ -172,7 +179,8 @@ extension GameSession {
             periodLength: periodLength,
             currentQuarter: currentQuarter,
             nextPlayers: nextPlayers,
-            nextSubCountdown: nextSubCountdown
+            nextSubCountdown: nextSubCountdown,
+            isRunning: clockManager.isRunning
         )
     }
 
@@ -182,6 +190,40 @@ extension GameSession {
             currentQuarter: currentQuarter
         )
     }
+}
+
+// MARK: - Background execution
+// Keeps the DispatchSourceTimer firing for ~30 s after the app backgrounds,
+// so onSubTimerFinish still fires and the Live Activity gets a fresh push.
+extension GameSession {
+    func handleScenePhaseChange(_ phase: ScenePhase) {
+        switch phase {
+        case .background:
+            if clockManager.isRunning { startBackgroundTask() }
+        case .active, .inactive:
+            endBackgroundTask()
+        @unknown default:
+            break
+        }
+    }
+
+    private func startBackgroundTask() {
+        guard backgroundTaskID == .invalid else { return }
+        backgroundTaskID = UIApplication.shared.beginBackgroundTask(withName: "PlayBallClock") { [weak self] in
+            self?.endBackgroundTask()
+        }
+    }
+
+    func endBackgroundTask() {
+        guard backgroundTaskID != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTaskID)
+        backgroundTaskID = .invalid
+    }
+}
+
+// MARK: - Notification names
+extension Notification.Name {
+    static let playBallToggleClock = Notification.Name("playBallToggleClock")
 }
 
 // MARK: - New resync timer functionality
