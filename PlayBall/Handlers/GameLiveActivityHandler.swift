@@ -35,13 +35,15 @@ final class GameLiveActivityHandler {
             periodLabel: periodLabel
         )
 
+        let clockAnchor: Date? = isRunning ? Date().addingTimeInterval(-currentTime) : nil
         let state = PlayBallWidgetLiveActivityAttributes.ContentState(
             currentTime: currentTime,
             periodLength: periodLength,
             quarter: currentQuarter,
             nextPlayers: nextPlayers,
             nextSubCountdown: nextSubCountdown,
-            isRunning: isRunning
+            isRunning: isRunning,
+            clockAnchor: clockAnchor
         )
 
         let content = ActivityContent(state: state, staleDate: nil)
@@ -66,13 +68,15 @@ final class GameLiveActivityHandler {
         isRunning: Bool
     ) {
         Task {
+            let clockAnchor: Date? = isRunning ? Date().addingTimeInterval(-currentTime) : nil
             let state = PlayBallWidgetLiveActivityAttributes.ContentState(
                 currentTime: currentTime,
                 periodLength: periodLength,
                 quarter: currentQuarter,
                 nextPlayers: nextPlayers,
                 nextSubCountdown: nextSubCountdown,
-                isRunning: isRunning
+                isRunning: isRunning,
+                clockAnchor: clockAnchor
             )
             // staleDate: 15 s after the next substitution should fire.
             // If we're paused or no countdown, no stale date needed.

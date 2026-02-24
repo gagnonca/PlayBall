@@ -23,19 +23,12 @@ struct PlayBallWidgetExtensionLiveActivity: Widget {
             return DynamicIsland {
                 // MARK: Expanded
                 DynamicIslandExpandedRegion(.leading) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(periodText)
-                            .font(.title2.bold())
-                            .foregroundStyle(homeColor)
-                            .lineLimit(1)
-                            .fixedSize(horizontal: true, vertical: false)
-                        Text(formatTime(Int(state.currentTime)))
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .fixedSize(horizontal: true, vertical: false)
-                    }
-                    .padding(.leading, 4)
+                    Text(periodText)
+                        .font(.title.bold())
+                        .foregroundStyle(homeColor)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .padding(.leading, 4)
                 }
 
                 DynamicIslandExpandedRegion(.trailing) {
@@ -70,16 +63,14 @@ struct PlayBallWidgetExtensionLiveActivity: Widget {
 
                 DynamicIslandExpandedRegion(.bottom) {
                     if !state.nextPlayers.isEmpty {
-                        HStack(spacing: 6) {
-                            Text("Next:")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.secondary)
+                        HStack(spacing: 8) {
                             ForEach(state.nextPlayers.prefix(4), id: \.id) { player in
                                 Text(player.name)
-                                    .font(.caption.weight(.medium))
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(Capsule().fill(Color(hex: player.tintHex).opacity(0.3)))
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(Capsule().fill(Color(hex: player.tintHex).opacity(0.85)))
                             }
                         }
                         .padding(.horizontal, 8)
