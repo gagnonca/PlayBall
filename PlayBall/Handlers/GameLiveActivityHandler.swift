@@ -40,7 +40,11 @@ final class GameLiveActivityHandler {
             Task { await orphan.end(nil, dismissalPolicy: .immediate) }
         }
 
-        let clockAnchor: Date? = isRunning ? Date().addingTimeInterval(-currentTime) : nil
+        // Capture Date synchronously so anchors are exact at call time
+        let now = Date()
+        let clockAnchor: Date? = isRunning ? now.addingTimeInterval(-currentTime) : nil
+        let subTimerEnd: Date? = isRunning ? nextSubCountdown.map { now.addingTimeInterval($0) } : nil
+
         let state = PlayBallWidgetLiveActivityAttributes.ContentState(
             currentTime: currentTime,
             periodLength: periodLength,
@@ -48,7 +52,8 @@ final class GameLiveActivityHandler {
             nextPlayers: nextPlayers,
             nextSubCountdown: nextSubCountdown,
             isRunning: isRunning,
-            clockAnchor: clockAnchor
+            clockAnchor: clockAnchor,
+            subTimerEnd: subTimerEnd
         )
 
         let content = ActivityContent(state: state, staleDate: nil)
@@ -72,25 +77,24 @@ final class GameLiveActivityHandler {
         nextSubCountdown: TimeInterval?,
         isRunning: Bool
     ) {
-        Task {
-            let clockAnchor: Date? = isRunning ? Date().addingTimeInterval(-currentTime) : nil
-            let state = PlayBallWidgetLiveActivityAttributes.ContentState(
-                currentTime: currentTime,
-                periodLength: periodLength,
-                quarter: currentQuarter,
-                nextPlayers: nextPlayers,
-                nextSubCountdown: nextSubCountdown,
-                isRunning: isRunning,
-                clockAnchor: clockAnchor
-            )
-            // staleDate: 15 s after the next substitution should fire.
-            // If we're paused or no countdown, no stale date needed.
-            let staleDate: Date? = isRunning
-                ? nextSubCountdown.map { Date().addingTimeInterval($0 + 15) }
-                : nil
-            let content = ActivityContent(state: state, staleDate: staleDate)
-            await liveActivity?.update(content)
-        }
+        // Capture Date synchronously on @MainActor — do NOT compute inside Task
+        let now = Date()
+        let clockAnchor: Date? = isRunning ? now.addingTimeInterval(-currentTime) : nil
+        let subTimerEnd: Date? = isRunning ? nextSubCountdown.map { now.addingTimeInterval($0) } : nil
+        let staleDate: Date? = subTimerEnd?.addingTimeInterval(15)
+
+        let state = PlayBallWidgetLiveActivityAttributes.ContentState(
+            currentTime: currentTime,
+            periodLength: periodLength,
+            quarter: currentQuarter,
+            nextPlayers: nextPlayers,
+            nextSubCountdown: nextSubCountdown,
+            isRunning: isRunning,
+            clockAnchor: clockAnchor,
+            subTimerEnd: subTimerEnd
+        )
+        let content = ActivityContent(state: state, staleDate: staleDate)
+        Task { await liveActivity?.update(content) }
     }
 
     func endLiveActivity(currentTime: TimeInterval, currentQuarter: Int) {

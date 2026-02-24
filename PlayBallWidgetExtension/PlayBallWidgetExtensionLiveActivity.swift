@@ -44,8 +44,8 @@ struct PlayBallWidgetExtensionLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.center) {
                     VStack(spacing: 2) {
                         Group {
-                            if state.isRunning, let countdown = state.nextSubCountdown, countdown > 0 {
-                                Text(timerInterval: Date()...Date().addingTimeInterval(countdown), countsDown: true)
+                            if let endDate = state.subTimerEnd {
+                                Text(timerInterval: Date.now...endDate, countsDown: true)
                                     .monospacedDigit()
                             } else {
                                 Text(formatTime(Int(state.nextSubCountdown ?? 0)))
@@ -83,8 +83,8 @@ struct PlayBallWidgetExtensionLiveActivity: Widget {
                     .foregroundStyle(homeColor)
             } compactTrailing: {
                 Group {
-                    if state.isRunning, let countdown = state.nextSubCountdown, countdown > 0 {
-                        Text(timerInterval: Date()...Date().addingTimeInterval(countdown), countsDown: true)
+                    if let endDate = state.subTimerEnd {
+                        Text(timerInterval: Date.now...endDate, countsDown: true)
                             .monospacedDigit()
                     } else {
                         Text(formatTime(Int(state.nextSubCountdown ?? 0)))
@@ -94,8 +94,8 @@ struct PlayBallWidgetExtensionLiveActivity: Widget {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(awayColor)
             } minimal: {
-                if state.isRunning, let countdown = state.nextSubCountdown, countdown > 0 {
-                    Text(timerInterval: Date()...Date().addingTimeInterval(countdown), countsDown: true)
+                if let endDate = state.subTimerEnd {
+                    Text(timerInterval: Date.now...endDate, countsDown: true)
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(homeColor)
                 } else {

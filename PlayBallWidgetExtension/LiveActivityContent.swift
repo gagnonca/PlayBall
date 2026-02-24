@@ -34,8 +34,8 @@ struct LiveActivityContent: View {
 
                 // ── Top: countdown + NEXT SUB (centered) ─────────────────
                 VStack(alignment: .center, spacing: 4) {
-                    if state.isRunning, let countdown = state.nextSubCountdown, countdown > 0 {
-                        Text(timerInterval: Date()...Date().addingTimeInterval(countdown), countsDown: true)
+                    if let endDate = state.subTimerEnd {
+                        Text(timerInterval: Date.now...endDate, countsDown: true)
                             .font(.system(size: 42, weight: .bold, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(.white)
@@ -142,6 +142,7 @@ private func formatTime(_ seconds: Int) -> String {
         ],
         nextSubCountdown: 90,
         isRunning: true,
-        clockAnchor: Date().addingTimeInterval(-323)
+        clockAnchor: Date().addingTimeInterval(-323),
+        subTimerEnd: Date().addingTimeInterval(90)
     )
 }

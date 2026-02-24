@@ -16,15 +16,18 @@ struct PlayBallWidgetLiveActivityAttributes: ActivityAttributes {
     var periodLabel: String   // "Q" for quarters, "H" for halves
 
     public struct ContentState: Codable, Hashable {
-        var currentTime: TimeInterval
+        var currentTime: TimeInterval    // paused-display fallback for period elapsed
         var periodLength: TimeInterval
         var quarter: Int
         var nextPlayers: [Player]
-        var nextSubCountdown: TimeInterval?
+        var nextSubCountdown: TimeInterval?  // paused-display fallback for sub countdown
         var isRunning: Bool
-        /// When running, the Date at which the current period started (= now − currentTime).
-        /// Nil when paused. Used by the widget to drive a live-updating elapsed timer.
+        /// Absolute Date when the current period started (= callTime − currentTime).
+        /// Nil when paused. Widget uses Text(timerInterval:) against this for a live period clock.
         var clockAnchor: Date? = nil
+        /// Absolute Date when the next sub fires. Nil when paused or no countdown.
+        /// Widget uses Text(timerInterval:) against this for a live sub countdown.
+        var subTimerEnd: Date? = nil
     }
 }
 
