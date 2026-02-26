@@ -25,7 +25,7 @@ struct PlayBallWidgetExtensionLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     Text(periodText)
                         .font(.title.bold())
-                        .foregroundStyle(homeColor)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
                         .padding(.leading, 4)
@@ -34,8 +34,8 @@ struct PlayBallWidgetExtensionLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.trailing) {
                     Link(destination: URL(string: "playball://toggle-clock")!) {
                         Image(systemName: state.isRunning ? "pause.circle.fill" : "play.circle.fill")
-                            .font(.title2)
-                            .foregroundStyle(awayColor)
+                            .font(.title)
+//                            .foregroundStyle(.primary)
                             .symbolRenderingMode(.hierarchical)
                     }
                     .padding(.trailing, 4)
@@ -52,6 +52,8 @@ struct PlayBallWidgetExtensionLiveActivity: Widget {
                                     .monospacedDigit()
                             }
                         }
+                        .monospacedDigit()
+                        .multilineTextAlignment(.center)
                         .font(.system(size: 36, weight: .bold, design: .rounded))
 
                         Text("NEXT SUB")
@@ -74,34 +76,24 @@ struct PlayBallWidgetExtensionLiveActivity: Widget {
                             }
                         }
                         .padding(.horizontal, 8)
-                        .padding(.bottom, 4)
                     }
                 }
             } compactLeading: {
                 Text(periodText)
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(homeColor)
             } compactTrailing: {
-                Group {
-                    if let endDate = state.subTimerEnd {
-                        Text(timerInterval: Date.now...endDate, countsDown: true)
-                            .monospacedDigit()
-                    } else {
-                        Text(formatTime(Int(state.nextSubCountdown ?? 0)))
-                            .monospacedDigit()
-                    }
+                if let endDate = state.subTimerEnd {
+                    Text(timerInterval: Date.now...endDate, countsDown: true)
+                        .monospacedDigit()
+                        .frame(width: 40)
+                } else {
+                    Text(formatTime(Int(state.nextSubCountdown ?? 0)))
                 }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(awayColor)
             } minimal: {
                 if let endDate = state.subTimerEnd {
                     Text(timerInterval: Date.now...endDate, countsDown: true)
                         .font(.caption2.monospacedDigit())
-                        .foregroundStyle(homeColor)
                 } else {
                     Image(systemName: "figure.run")
-                        .font(.caption)
-                        .foregroundStyle(homeColor)
                 }
             }
         }
@@ -112,4 +104,54 @@ private func formatTime(_ seconds: Int) -> String {
     let m = seconds / 60
     let s = seconds % 60
     return String(format: "%d:%02d", m, s)
+}
+
+#Preview("Dynamic Island", as: .dynamicIsland(.expanded), using: PlayBallWidgetLiveActivityAttributes.preview) {
+    PlayBallWidgetExtensionLiveActivity()
+} contentStates: {
+    PlayBallWidgetLiveActivityAttributes.ContentState(
+        currentTime: 323,
+        periodLength: 600,
+        quarter: 2,
+        nextPlayers: [
+            Player(name: "Addy", tintHex: "dc8a78"),
+            Player(name: "Lucy", tintHex: "8839ef"),
+            Player(name: "Haley", tintHex: "fe640b"),
+            Player(name: "Eliza", tintHex: "1e66f5")
+        ],
+        nextSubCountdown: 90,
+        isRunning: true,
+        clockAnchor: Date().addingTimeInterval(-323),
+        subTimerEnd: Date().addingTimeInterval(90)
+    )
+}
+
+#Preview("Dynamic Island Compact", as: .dynamicIsland(.compact), using: PlayBallWidgetLiveActivityAttributes.preview) {
+    PlayBallWidgetExtensionLiveActivity()
+} contentStates: {
+    PlayBallWidgetLiveActivityAttributes.ContentState(
+        currentTime: 323,
+        periodLength: 600,
+        quarter: 2,
+        nextPlayers: [],
+        nextSubCountdown: 9,
+        isRunning: true,
+        clockAnchor: Date().addingTimeInterval(-323),
+        subTimerEnd: Date().addingTimeInterval(9)
+    )
+}
+
+#Preview("Dynamic Island Minimal", as: .dynamicIsland(.minimal), using: PlayBallWidgetLiveActivityAttributes.preview) {
+    PlayBallWidgetExtensionLiveActivity()
+} contentStates: {
+    PlayBallWidgetLiveActivityAttributes.ContentState(
+        currentTime: 323,
+        periodLength: 600,
+        quarter: 2,
+        nextPlayers: [],
+        nextSubCountdown: 9,
+        isRunning: true,
+        clockAnchor: Date().addingTimeInterval(-323),
+        subTimerEnd: Date().addingTimeInterval(9)
+    )
 }
