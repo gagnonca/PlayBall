@@ -54,21 +54,23 @@ struct TeamCard: View {
 //                    TeamMascotView(teamID: team.id, emoji: team.mascotEmoji, size: 48, teamColors: team.colors)
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(team.name)
-                            .font(.title2.bold())
-                            .foregroundStyle(.primary)
-                            .matchedGeometryEffect(id: "title-\(team.id)", in: namespace)
+                        HStack{
+                            Text(team.name)
+                                .font(.title2.bold())
+                                .foregroundStyle(.primary)
+                                .matchedGeometryEffect(id: "title-\(team.id)", in: namespace)
+                            
+                            Spacer()
+
+                            Image(systemName: isCloudSynced ? "icloud.fill" : "iphone")
+                                .font(.caption)
+                                .foregroundStyle(.primary.opacity(0.6))
+                        }
 
                         Text(seasonLabel)
                             .font(.subheadline)
                             .foregroundStyle(.primary.opacity(0.9))
                     }
-
-                    Spacer()
-
-                    Image(systemName: isCloudSynced ? "icloud.fill" : "iphone")
-                        .font(.caption)
-                        .foregroundStyle(.primary.opacity(0.6))
                 }
 
                 Spacer()

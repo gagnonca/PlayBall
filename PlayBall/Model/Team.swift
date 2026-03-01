@@ -31,8 +31,11 @@ class Team: Identifiable, Codable {
     // Last local modification time — used for merge conflict resolution during sync
     var updatedAt: Date = .distantPast
 
-    // Share code for cloud sync — not persisted in JSON, set from UserDefaults on load
+    // Share code for cloud sync — persisted in JSON
     var shareCode: String?
+
+    // Share code for linked training sessions from getplayball.app — persisted in JSON
+    var trainingShareCode: String?
 
     // MARK: - Codable
 
@@ -48,6 +51,8 @@ class Team: Identifiable, Codable {
         case mascotEmoji = "_mascotEmoji"
         case isActive = "_isActive"
         case updatedAt = "_updatedAt"
+        case shareCode
+        case trainingShareCode
     }
 
     required init(from decoder: Decoder) throws {
@@ -63,6 +68,8 @@ class Team: Identifiable, Codable {
         mascotEmoji = try container.decodeIfPresent(String.self, forKey: .mascotEmoji)
         isActive = try container.decodeIfPresent(Bool.self, forKey: .isActive) ?? true
         updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? .distantPast
+        shareCode = try container.decodeIfPresent(String.self, forKey: .shareCode)
+        trainingShareCode = try container.decodeIfPresent(String.self, forKey: .trainingShareCode)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -78,6 +85,8 @@ class Team: Identifiable, Codable {
         try container.encodeIfPresent(mascotEmoji, forKey: .mascotEmoji)
         try container.encode(isActive, forKey: .isActive)
         try container.encode(updatedAt, forKey: .updatedAt)
+        try container.encodeIfPresent(shareCode, forKey: .shareCode)
+        try container.encodeIfPresent(trainingShareCode, forKey: .trainingShareCode)
     }
 
     init(
@@ -91,7 +100,9 @@ class Team: Identifiable, Codable {
         colors: TeamColors? = nil,
         mascotEmoji: String? = nil,
         isActive: Bool = true,
-        updatedAt: Date = Date()
+        updatedAt: Date = Date(),
+        shareCode: String? = nil,
+        trainingShareCode: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -104,6 +115,8 @@ class Team: Identifiable, Codable {
         self.mascotEmoji = mascotEmoji
         self.isActive = isActive
         self.updatedAt = updatedAt
+        self.shareCode = shareCode
+        self.trainingShareCode = trainingShareCode
     }
 
     func addPlayer(_ player: Player) {
@@ -132,6 +145,8 @@ class Team: Identifiable, Codable {
 
     /// Cleanup associated data when team is deleted.
     func cleanup() {
+        // Remove any UserDefaults remnants (legacy keys pre-migration + ongoing state)
+        UserDefaults.standard.removeObject(forKey: "teamShareCode_\(id.uuidString)")
         UserDefaults.standard.removeObject(forKey: "shareCode_\(id.uuidString)")
         UserDefaults.standard.removeObject(forKey: "trainingDismissed_\(id.uuidString)")
         UserDefaults.standard.removeObject(forKey: "pendingSync_\(id.uuidString)")
@@ -180,7 +195,9 @@ extension Team {
             colors: remoteIsNewer ? remote.colors : colors,
             mascotEmoji: remoteIsNewer ? remote.mascotEmoji : mascotEmoji,
             isActive: remoteIsNewer ? remote.isActive : isActive,
-            updatedAt: max(updatedAt, remote.updatedAt)
+            updatedAt: max(updatedAt, remote.updatedAt),
+            shareCode: shareCode,           // always preserve local share code
+            trainingShareCode: trainingShareCode ?? remote.trainingShareCode
         )
     }
 }

@@ -58,9 +58,7 @@ struct TeamDetailView: View {
         )
     }
 
-    private var isTrainingLinked: Bool {
-        UserDefaults.standard.string(forKey: "shareCode_\(effectiveSelectedTeamID.uuidString)") != nil
-    }
+    private var isTrainingLinked: Bool { selectedTeam.trainingShareCode != nil }
 
     private var hasShareCode: Bool { selectedTeam.shareCode != nil }
 

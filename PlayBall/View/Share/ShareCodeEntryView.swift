@@ -150,59 +150,31 @@ struct ShareCodeEntryView: View {
     
     private func validateAndSave() async {
         guard shareCode.count == 6 else {
-            print("⚠️ [CodeEntry] Invalid code length: \(shareCode.count)")
             errorMessage = "Code must be 6 characters"
             return
         }
-        
-        print("🔐 [CodeEntry] Validating code for team: \(team.name)")
-        print("🔐 [CodeEntry] Team ID: \(team.id)")
-        print("🔐 [CodeEntry] Code: \(shareCode)")
-        
+
         isLoading = true
         errorMessage = nil
-        
+
         do {
-            print("🔐 [CodeEntry] Testing code by fetching sessions...")
-            // Test the code by fetching session list
-            let response = try await TrainingAPIService.shared.fetchSessionList(shareCode: shareCode)
-            
-            print("✅ [CodeEntry] Code validation succeeded")
-            print("✅ [CodeEntry] Team data valid: \(response.teamName)")
-            print("✅ [CodeEntry] Sessions count: \(response.sessions.count)")
-            
-            // Save to UserDefaults (keyed by team ID)
-            let key = "shareCode_\(team.id.uuidString)"
-            print("💾 [CodeEntry] Saving code to UserDefaults with key: \(key)")
-            UserDefaults.standard.set(shareCode, forKey: key)
-            
-            // Verify save
-            if let saved = UserDefaults.standard.string(forKey: key) {
-                print("✅ [CodeEntry] Code saved successfully: \(saved)")
-            } else {
-                print("⚠️ [CodeEntry] Code save verification failed")
-            }
-            
+            // Validate by fetching the session list
+            _ = try await TrainingAPIService.shared.fetchSessionList(shareCode: shareCode)
+
+            // Save code to the team model and persist to JSON
+            team.trainingShareCode = shareCode
+            Coach.shared.saveTeamsToJson()
+
             isLoading = false
-            
-            print("✅ [CodeEntry] Dismissing and calling onCodeSaved")
-            // Success - dismiss and notify
             dismiss()
             onCodeSaved(shareCode)
-            
         } catch TrainingAPIError.shareNotFound {
-            print("❌ [CodeEntry] Share not found error")
             isLoading = false
             errorMessage = "Invalid code or expired"
-            
         } catch let error as TrainingAPIError {
-            print("❌ [CodeEntry] Training API error: \(error)")
             isLoading = false
             errorMessage = error.localizedDescription
-            
         } catch {
-            print("❌ [CodeEntry] Unexpected error: \(error)")
-            print("❌ [CodeEntry] Error type: \(type(of: error))")
             isLoading = false
             errorMessage = "Connection error. Please try again."
         }

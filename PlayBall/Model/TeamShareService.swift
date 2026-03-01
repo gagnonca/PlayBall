@@ -39,20 +39,10 @@ class TeamShareService {
         return String((0..<6).map { _ in chars[Int.random(in: 0..<chars.count)] })
     }
 
-    // MARK: - UserDefaults keys
-
-    static func shareCodeKey(for teamID: UUID) -> String {
-        "teamShareCode_\(teamID.uuidString)"
-    }
-
-    func storedCode(for teamID: UUID) -> String? {
-        UserDefaults.standard.string(forKey: Self.shareCodeKey(for: teamID))
-    }
-
     // MARK: - Push
 
     func pushTeam(_ team: Team) async throws -> String {
-        let code = storedCode(for: team.id) ?? Self.generateCode()
+        let code = team.shareCode ?? Self.generateCode()
         print("POST /api/team-share/push team=\(team.name) code=\(code)")
 
         let encoder = JSONEncoder()
@@ -62,10 +52,8 @@ class TeamShareService {
             throw TeamShareError.networkError(URLError(.cannotParseResponse))
         }
 
-        let trainingCode = UserDefaults.standard.string(forKey: "shareCode_\(team.id.uuidString)")
-
         var payload: [String: Any] = ["code": code, "team": teamJSON]
-        if let tc = trainingCode { payload["trainingShareCode"] = tc }
+        if let tc = team.trainingShareCode { payload["trainingShareCode"] = tc }
 
         // Include mascot image if one exists (base64-encoded)
         let mascotURL = MascotImageStore.shared.imageURL(for: team.id)
@@ -87,8 +75,10 @@ class TeamShareService {
         }
         print("POST /api/team-share/push success code=\(code)")
 
-        UserDefaults.standard.set(code, forKey: Self.shareCodeKey(for: team.id))
-        await MainActor.run { team.shareCode = code }
+        await MainActor.run {
+            team.shareCode = code
+            Coach.shared.saveTeamsToJson()
+        }
         return code
     }
 
@@ -169,13 +159,10 @@ class TeamShareService {
             try? imageData.write(to: MascotImageStore.shared.imageURL(for: team.id), options: .atomic)
         }
 
-        // Persist the share code so this device can sync later
-        UserDefaults.standard.set(code, forKey: Self.shareCodeKey(for: team.id))
+        // Set share codes on the team — persisted to JSON by the caller via applyRemoteUpdate/saveTeam
         team.shareCode = code
-
-        // Save training sessions link if included
         if let trainingCode = json["trainingShareCode"] as? String {
-            UserDefaults.standard.set(trainingCode, forKey: "shareCode_\(team.id.uuidString)")
+            team.trainingShareCode = trainingCode
         }
 
         return team
@@ -184,7 +171,7 @@ class TeamShareService {
     // MARK: - Refresh (fetch → merge → push merged back)
 
     func refreshTeam(for team: Team) async throws -> Team {
-        guard let code = storedCode(for: team.id) else {
+        guard let code = team.shareCode else {
             print("refreshTeam: no code stored for \(team.name)")
             throw TeamShareError.notFound
         }
@@ -200,16 +187,15 @@ class TeamShareService {
     // MARK: - Revoke
 
     func revokeShare(for teamID: UUID) async {
-        guard let code = storedCode(for: teamID) else { return }
+        let team = await MainActor.run { Coach.shared.teams.first { $0.id == teamID } }
+        guard let code = team?.shareCode else { return }
         let url = URL(string: "\(baseURL)/api/team-share/\(code)")!
         var request = URLRequest(url: url)
         request.httpMethod = "DELETE"
         try? await URLSession.shared.data(for: request)
-        UserDefaults.standard.removeObject(forKey: Self.shareCodeKey(for: teamID))
         await MainActor.run {
-            if let team = Coach.shared.teams.first(where: { $0.id == teamID }) {
-                team.shareCode = nil
-            }
+            team?.shareCode = nil
+            Coach.shared.saveTeamsToJson()
         }
     }
 }

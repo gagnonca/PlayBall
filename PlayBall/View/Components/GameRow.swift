@@ -21,7 +21,7 @@ struct GameRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Image(.chevronRight)
+            Image(systemName: "chevron.right")
                 .font(.subheadline)
                 .foregroundStyle(.primary.opacity(0.5))
 

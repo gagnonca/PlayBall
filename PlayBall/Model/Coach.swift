@@ -39,7 +39,6 @@ class Coach {
     /// Updates properties in place on the existing instance so all @Observable observers
     /// (bindings, computed properties) see changes immediately without reference swaps.
     func applyRemoteUpdate(_ updated: Team) {
-        updated.shareCode = TeamShareService.shared.storedCode(for: updated.id)
         if let existing = teams.first(where: { $0.id == updated.id }) {
             existing.name = updated.name
             existing.players = updated.players
@@ -51,7 +50,10 @@ class Coach {
             existing.mascotEmoji = updated.mascotEmoji
             existing.isActive = updated.isActive
             existing.updatedAt = updated.updatedAt
-            existing.shareCode = updated.shareCode
+            // Only update share codes if the incoming team has them set
+            // (remote-decoded teams won't have shareCode; importTeam sets it explicitly)
+            if let code = updated.shareCode { existing.shareCode = code }
+            if let code = updated.trainingShareCode { existing.trainingShareCode = code }
         } else {
             teams.append(updated)
         }
@@ -146,10 +148,27 @@ extension Coach {
         }
 
         let loaded = DataModel.shared.loadTeams()
+
+        // One-time migration: move share codes from UserDefaults into the team JSON.
+        // After first run the JSON carries these values and UserDefaults keys are removed.
+        var needsSave = false
         for team in loaded {
-            team.shareCode = TeamShareService.shared.storedCode(for: team.id)
+            if team.shareCode == nil,
+               let code = UserDefaults.standard.string(forKey: "teamShareCode_\(team.id.uuidString)") {
+                team.shareCode = code
+                UserDefaults.standard.removeObject(forKey: "teamShareCode_\(team.id.uuidString)")
+                needsSave = true
+            }
+            if team.trainingShareCode == nil,
+               let code = UserDefaults.standard.string(forKey: "shareCode_\(team.id.uuidString)") {
+                team.trainingShareCode = code
+                UserDefaults.standard.removeObject(forKey: "shareCode_\(team.id.uuidString)")
+                needsSave = true
+            }
         }
+
         teams = loaded
+        if needsSave { saveTeamsToJson() }
     }
 
 }

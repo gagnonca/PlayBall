@@ -30,13 +30,9 @@ struct TrainingSessionsView: View {
     @State private var showingPastSessions = false
     @State private var selectedSession: SessionSelection?
 
-    private var shareCode: String? {
-        UserDefaults.standard.string(forKey: "shareCode_\(team.id.uuidString)")
-    }
+    private var shareCode: String? { team.trainingShareCode }
 
-    var isLinked: Bool {
-        shareCode != nil
-    }
+    var isLinked: Bool { shareCode != nil }
 
     private var dismissedKey: String {
         "trainingDismissed_\(team.id.uuidString)"
@@ -219,8 +215,8 @@ struct TrainingSessionsView: View {
                 .buttonStyle(.plain)
 
                 Button {
-                    // Clear code and show entry again
-                    UserDefaults.standard.removeObject(forKey: "shareCode_\(team.id.uuidString)")
+                    team.trainingShareCode = nil
+                    Coach.shared.saveTeamsToJson()
                     showingCodeEntry = true
                 } label: {
                     Label("Update Code", systemImage: "link")
@@ -326,52 +322,22 @@ struct TrainingSessionsView: View {
     // MARK: - Refresh
 
     private func refresh(showSpinner: Bool = true) async {
-        guard let code = shareCode else {
-            print("⚠️ [TrainingView] No share code found for team \(team.id)")
-            return
-        }
-
-        print("🔄 [TrainingView] Starting refresh for team: \(team.name)")
-        print("🔄 [TrainingView] Share code: \(code)")
+        guard let code = shareCode else { return }
 
         if showSpinner { isLoading = true }
         errorMessage = nil
-        
+
         do {
-            print("🔄 [TrainingView] Calling API...")
             let response = try await TrainingAPIService.shared.fetchSessionList(shareCode: code)
-            
-            print("✅ [TrainingView] API call succeeded")
-            print("✅ [TrainingView] Team data received: \(response.teamName)")
-            print("✅ [TrainingView] Total sessions: \(response.sessions.count)")
-            
             sessionList = response
-            
-            // Log session breakdown
-            let upcoming = response.sessions.filter { $0.isUpcoming }
-            let past = response.sessions.filter { $0.isPast }
-            let drafts = response.sessions.filter { $0.isDraft }
-            
-            print("📊 [TrainingView] Upcoming: \(upcoming.count)")
-            print("📊 [TrainingView] Past: \(past.count)")
-            print("📊 [TrainingView] Drafts: \(drafts.count)")
-            
             isLoading = false
-            print("✅ [TrainingView] Refresh completed successfully")
-            
         } catch TrainingAPIError.shareNotFound {
-            print("❌ [TrainingView] Share not found error")
             isLoading = false
             errorMessage = "Share code not found or has been revoked. Please update your share code."
-            
         } catch let error as TrainingAPIError {
-            print("❌ [TrainingView] Training API error: \(error)")
             isLoading = false
             errorMessage = error.localizedDescription
-            
         } catch {
-            print("❌ [TrainingView] Unexpected error: \(error)")
-            print("❌ [TrainingView] Error type: \(type(of: error))")
             isLoading = false
             errorMessage = error.localizedDescription
         }

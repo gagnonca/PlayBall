@@ -20,9 +20,7 @@ struct ShareTeamView: View {
         return "https://getplayball.app/import?code=\(code)"
     }
 
-    private var hasTrainingSessions: Bool {
-        UserDefaults.standard.string(forKey: "shareCode_\(team.id.uuidString)") != nil
-    }
+    private var hasTrainingSessions: Bool { team.trainingShareCode != nil }
 
     var body: some View {
         NavigationStack {
@@ -107,9 +105,10 @@ struct ShareTeamView: View {
             .confirmationDialog("Regenerate Code?", isPresented: $showingRegenerateConfirm, titleVisibility: .visible) {
                 Button("Regenerate", role: .destructive) {
                     Task {
-                        // Clear stored code so pushTeam generates a new one
-                        UserDefaults.standard.removeObject(forKey: TeamShareService.shareCodeKey(for: team.id))
+                        // Clear the code so pushTeam generates a new one
+                        team.shareCode = nil
                         shareCode = nil
+                        Coach.shared.saveTeamsToJson()
                         await generate()
                     }
                 }
@@ -118,8 +117,7 @@ struct ShareTeamView: View {
                 Text("The old code will stop working.")
             }
             .task {
-                // If already shared, show the existing code; otherwise generate on appear
-                if let existing = TeamShareService.shared.storedCode(for: team.id) {
+                if let existing = team.shareCode {
                     shareCode = existing
                 } else {
                     await generate()
