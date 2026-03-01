@@ -11,10 +11,15 @@ import SwiftData
 @main
 struct PlayBallApp: App {
     @State private var pendingImportCode: String?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             ContentView(pendingImportCode: $pendingImportCode)
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                    Coach.shared.retryPendingSyncs()
+                    Coach.shared.syncAllSharedTeams()
+                }
                 .onOpenURL { url in
                     guard url.scheme == "playball" else { return }
                     switch url.host {

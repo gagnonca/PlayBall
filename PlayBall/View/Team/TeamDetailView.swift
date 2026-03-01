@@ -19,6 +19,7 @@ struct TeamDetailView: View {
     @State private var showingEditTeam = false
     @State private var showingShareTeam = false
     @State private var showingDeleteConfirmation = false
+    @State private var syncError: String?
     @Environment(\.dismiss) private var dismiss
 
     // No custom init — synthesized init handles @Binding params without touching wrappedValue
@@ -60,6 +61,10 @@ struct TeamDetailView: View {
     private var isTrainingLinked: Bool {
         UserDefaults.standard.string(forKey: "shareCode_\(effectiveSelectedTeamID.uuidString)") != nil
     }
+
+    private var hasShareCode: Bool { selectedTeam.shareCode != nil }
+
+    private var isActivelySyncing: Bool { coach.isSyncing && hasShareCode }
 
     /// Binding<UUID> for TabView selection, derived from optional selectedTeamID
     private var selectionBinding: Binding<UUID> {
@@ -103,17 +108,39 @@ struct TeamDetailView: View {
             .padding(.top, 8)
             .padding(.bottom, 40)
         }
+        .refreshable {
+            guard hasShareCode else { return }
+            await syncTeam()
+        }
+        .task(id: effectiveSelectedTeamID) {
+            guard hasShareCode else { return }
+            await syncTeam()
+        }
         .background(Color(.systemGroupedBackground).ignoresSafeArea())
         .navigationTitle(selectedTeam.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showingShareTeam = true
+                } label: {
+                    ZStack {
+                        if isActivelySyncing {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else {
+                            Image(systemName: hasShareCode ? "icloud.fill" : "iphone")
+                                .font(.body.weight(.medium))
+                        }
+                    }
+                    .frame(width: 28, height: 28)
+                }
+                .disabled(isActivelySyncing)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button("Edit Team", systemImage: "pencil") {
                         showingEditTeam = true
-                    }
-                    Button("Share Team", systemImage: "square.and.arrow.up") {
-                        showingShareTeam = true
                     }
 
                     if !isTrainingLinked {
@@ -128,8 +155,8 @@ struct TeamDetailView: View {
 
                     Section {
                         Button {
-                            selectedTeamBinding.wrappedValue.isActive.toggle()
-                            Coach.shared.saveTeamsToJson()
+                            selectedTeam.isActive.toggle()
+                            Coach.shared.updateTeam(selectedTeam)
                         } label: {
                             Label(
                                 selectedTeam.isActive ? "Mark as Past Season" : "Mark as Active",
@@ -158,6 +185,11 @@ struct TeamDetailView: View {
         .sheet(isPresented: $showingShareTeam) {
             ShareTeamView(team: selectedTeam)
         }
+        .alert("Sync Failed", isPresented: Binding(get: { syncError != nil }, set: { if !$0 { syncError = nil } })) {
+            Button("OK", role: .cancel) { syncError = nil }
+        } message: {
+            Text(syncError ?? "")
+        }
         .alert("Delete Team?", isPresented: $showingDeleteConfirmation) {
             Button("Delete", role: .destructive) {
                 Coach.shared.deleteTeam(selectedTeam)
@@ -168,6 +200,22 @@ struct TeamDetailView: View {
             Text("This action cannot be undone.")
         }
         .environment(\.teamTheme, selectedTheme)
+    }
+
+    // MARK: - Sync
+
+    private func syncTeam() async {
+        do {
+            let updated = try await TeamShareService.shared.refreshTeam(for: selectedTeam)
+            Coach.shared.applyRemoteUpdate(updated)
+        } catch let urlError as URLError where urlError.code == .cancelled {
+            print("syncTeam: cancelled (URLError.cancelled)")
+        } catch is CancellationError {
+            print("syncTeam: cancelled (CancellationError)")
+        } catch {
+            print("syncTeam: error \(error)")
+            syncError = error.localizedDescription
+        }
     }
 
     // MARK: - Hero section

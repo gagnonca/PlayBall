@@ -54,6 +54,7 @@ struct TeamsOverviewView: View {
                         OverviewTeamCard(
                             theme: theme(for: team),
                             name: team.name,
+                            isCloudSynced: team.shareCode != nil,
                             appeared: appeared
                         )
                     }
@@ -91,6 +92,7 @@ struct TeamsOverviewView: View {
 private struct OverviewTeamCard: View {
     let theme: TeamTheme
     let name: String
+    let isCloudSynced: Bool
     let appeared: Bool
 
     var body: some View {
@@ -108,6 +110,18 @@ private struct OverviewTeamCard: View {
                 .shadow(radius: 2)
                 .padding(.horizontal, 12)
                 .multilineTextAlignment(.center)
+
+            // Cloud / local badge
+            VStack {
+                HStack {
+                    Spacer()
+                    Image(systemName: isCloudSynced ? "icloud.fill" : "iphone")
+                        .font(.caption)
+                        .foregroundStyle(.primary.opacity(0.6))
+                        .padding(10)
+                }
+                Spacer()
+            }
         }
         .frame(height: 220)
         .overlay(

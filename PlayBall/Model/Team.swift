@@ -13,25 +13,31 @@ class Team: Identifiable, Codable {
     var name: String
     var players: [Player]
     var games: [Game]
-    
+
     // League rules
     var matchFormat: MatchFormat
     var gameFormat: GameFormat
     var periodLengthMinutes: Int
-    
+
     // Team colors
     var colors: TeamColors? = nil
-    
+
     // Optional emoji mascot
     var mascotEmoji: String? = nil
-    
+
     // Active status for current season
     var isActive: Bool = true
+
+    // Last local modification time — used for merge conflict resolution during sync
+    var updatedAt: Date = .distantPast
+
+    // Share code for cloud sync — not persisted in JSON, set from UserDefaults on load
+    var shareCode: String?
 
     // MARK: - Codable
 
     enum CodingKeys: String, CodingKey {
-        case id // let — not transformed by @Observable
+        case id
         case name = "_name"
         case players = "_players"
         case games = "_games"
@@ -41,6 +47,7 @@ class Team: Identifiable, Codable {
         case colors = "_colors"
         case mascotEmoji = "_mascotEmoji"
         case isActive = "_isActive"
+        case updatedAt = "_updatedAt"
     }
 
     required init(from decoder: Decoder) throws {
@@ -55,6 +62,7 @@ class Team: Identifiable, Codable {
         colors = try container.decodeIfPresent(TeamColors.self, forKey: .colors)
         mascotEmoji = try container.decodeIfPresent(String.self, forKey: .mascotEmoji)
         isActive = try container.decodeIfPresent(Bool.self, forKey: .isActive) ?? true
+        updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? .distantPast
     }
 
     func encode(to encoder: Encoder) throws {
@@ -69,6 +77,7 @@ class Team: Identifiable, Codable {
         try container.encodeIfPresent(colors, forKey: .colors)
         try container.encodeIfPresent(mascotEmoji, forKey: .mascotEmoji)
         try container.encode(isActive, forKey: .isActive)
+        try container.encode(updatedAt, forKey: .updatedAt)
     }
 
     init(
@@ -81,7 +90,8 @@ class Team: Identifiable, Codable {
         periodLengthMinutes: Int = 10,
         colors: TeamColors? = nil,
         mascotEmoji: String? = nil,
-        isActive: Bool = true
+        isActive: Bool = true,
+        updatedAt: Date = Date()
     ) {
         self.id = id
         self.name = name
@@ -93,39 +103,39 @@ class Team: Identifiable, Codable {
         self.colors = colors
         self.mascotEmoji = mascotEmoji
         self.isActive = isActive
+        self.updatedAt = updatedAt
     }
 
     func addPlayer(_ player: Player) {
         players.append(player)
-        Coach.shared.saveTeamsToJson()
+        updatedAt = Date()
+        Coach.shared.updateTeam(self)
     }
 
     func removePlayer(_ player: Player) {
         players.removeAll { $0.id == player.id }
-        Coach.shared.saveTeamsToJson()
+        updatedAt = Date()
+        Coach.shared.updateTeam(self)
     }
 
     func addGame(_ game: Game) {
         games.append(game)
-        Coach.shared.saveTeamsToJson()
+        updatedAt = Date()
+        Coach.shared.updateTeam(self)
     }
 
     func removeGame(_ game: Game) {
         games.removeAll { $0.id == game.id }
-        Coach.shared.saveTeamsToJson()
+        updatedAt = Date()
+        Coach.shared.updateTeam(self)
     }
-    
-    /// Cleanup associated data when team is deleted
+
+    /// Cleanup associated data when team is deleted.
     func cleanup() {
-        // Remove stored share code
-        let shareCodeKey = "shareCode_\(id.uuidString)"
-        UserDefaults.standard.removeObject(forKey: shareCodeKey)
-        // Remove training dismissed flag
-        let dismissedKey = "trainingDismissed_\(id.uuidString)"
-        UserDefaults.standard.removeObject(forKey: dismissedKey)
-        // Remove mascot image
+        UserDefaults.standard.removeObject(forKey: "shareCode_\(id.uuidString)")
+        UserDefaults.standard.removeObject(forKey: "trainingDismissed_\(id.uuidString)")
+        UserDefaults.standard.removeObject(forKey: "pendingSync_\(id.uuidString)")
         MascotImageStore.shared.deleteImage(for: id)
-        // Revoke team share if active
         Task { await TeamShareService.shared.revokeShare(for: id) }
     }
 }
@@ -134,5 +144,43 @@ extension Team {
     struct TeamColors: Codable, Hashable {
         var homeHex: String
         var awayHex: String
+    }
+}
+
+// MARK: - Sync merge
+
+extension Team {
+    /// Merges local team with a remote team, returning a new Team with the union of both.
+    ///
+    /// Strategy:
+    /// - **Games**: union by ID. New games from either side survive.
+    ///   For same-ID conflicts, the newer team's version wins.
+    /// - **Players**: last-write-wins at the team level.
+    ///   This correctly propagates player removals (no zombie players from stale device).
+    /// - **Team metadata** (name, colors, format): newer timestamp wins.
+    func merged(with remote: Team) -> Team {
+        let remoteIsNewer = remote.updatedAt > self.updatedAt
+
+        // Games: union, remote version wins for same-ID conflicts if remote is newer
+        var gameMap: [UUID: Game] = Dictionary(uniqueKeysWithValues: games.map { ($0.id, $0) })
+        for remoteGame in remote.games {
+            if gameMap[remoteGame.id] == nil || remoteIsNewer {
+                gameMap[remoteGame.id] = remoteGame
+            }
+        }
+
+        return Team(
+            id: id,
+            name: remoteIsNewer ? remote.name : name,
+            players: remoteIsNewer ? remote.players : players,
+            games: Array(gameMap.values).sorted { $0.date < $1.date },
+            matchFormat: remoteIsNewer ? remote.matchFormat : matchFormat,
+            gameFormat: remoteIsNewer ? remote.gameFormat : gameFormat,
+            periodLengthMinutes: remoteIsNewer ? remote.periodLengthMinutes : periodLengthMinutes,
+            colors: remoteIsNewer ? remote.colors : colors,
+            mascotEmoji: remoteIsNewer ? remote.mascotEmoji : mascotEmoji,
+            isActive: remoteIsNewer ? remote.isActive : isActive,
+            updatedAt: max(updatedAt, remote.updatedAt)
+        )
     }
 }

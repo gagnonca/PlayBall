@@ -13,6 +13,7 @@ struct ShareTeamView: View {
     @State private var isGenerating = false
     @State private var errorMessage: String?
     @State private var showingRegenerateConfirm = false
+    @State private var showingRevokeConfirm = false
 
     private var shareLink: String? {
         guard let code = shareCode else { return nil }
@@ -77,11 +78,31 @@ struct ShareTeamView: View {
                 }
                 if shareCode != nil {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Regenerate") { showingRegenerateConfirm = true }
-                            .font(.caption)
-                            .foregroundStyle(.primary.opacity(0.7))
+                        Menu {
+                            Button("Regenerate Code", systemImage: "arrow.triangle.2.circlepath") {
+                                showingRegenerateConfirm = true
+                            }
+                            Button("Stop Sharing", systemImage: "xmark.icloud", role: .destructive) {
+                                showingRevokeConfirm = true
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis.circle")
+                                .foregroundStyle(.primary)
+                        }
                     }
                 }
+            }
+            .confirmationDialog("Stop Sharing?", isPresented: $showingRevokeConfirm, titleVisibility: .visible) {
+                Button("Stop Sharing", role: .destructive) {
+                    Task {
+                        await TeamShareService.shared.revokeShare(for: team.id)
+                        shareCode = nil
+                        dismiss()
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This team will no longer be accessible via the share code. Other devices that have already imported it will keep their copy.")
             }
             .confirmationDialog("Regenerate Code?", isPresented: $showingRegenerateConfirm, titleVisibility: .visible) {
                 Button("Regenerate", role: .destructive) {
