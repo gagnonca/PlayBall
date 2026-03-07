@@ -58,15 +58,6 @@ struct HomeView: View {
             }
             .navigationTitle("Your Teams")
             .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showingImportTeam = true
-                    } label: {
-                        Label("Import Team", systemImage: "person.2.badge.plus")
-                    }
-                }
-            }
         }
         .fullScreenCover(isPresented: $showingTeamCreation) {
             TeamAddView { newTeam in
@@ -101,34 +92,43 @@ struct HomeView: View {
     private var emptyStateView: some View {
         VStack(spacing: 24) {
             Spacer()
-            
+
             Image(systemName: "figure.run.circle.fill")
                 .font(.system(size: 80))
                 .foregroundStyle(.primary.opacity(0.3))
-            
-            Text("No Teams Yet")
-                .font(.title.bold())
-                .foregroundStyle(.primary)
-            
-            Text("Create your first team to get started")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            
-            Button {
-                showingTeamCreation = true
-            } label: {
-                Label("Create Team", systemImage: "plus.circle.fill")
-                    .font(.headline)
+
+            VStack(spacing: 6) {
+                Text("No Teams Yet")
+                    .font(.title.bold())
                     .foregroundStyle(.primary)
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 12)
-                    .background(
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(.ultraThinMaterial)
-                    )
+                Text("Create or join a team to get started")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+
+            VStack(spacing: 12) {
+                Button {
+                    showingTeamCreation = true
+                } label: {
+                    Label("Create New Team", systemImage: "plus.circle.fill")
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 54)
+                        .background(RoundedRectangle(cornerRadius: 16).fill(.ultraThinMaterial))
+                }
+                .padding(.horizontal, 40)
+
+                Button {
+                    showingImportTeam = true
+                } label: {
+                    Text("Link an existing team")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
             }
             .padding(.top, 8)
-            
+
             Spacer()
         }
         .frame(maxWidth: .infinity)
@@ -158,29 +158,39 @@ struct HomeView: View {
     }
     
     // MARK: - New Team Button
-    
+
     private var newTeamButton: some View {
-        Button {
-            showingTeamCreation = true
-        } label: {
-            HStack {
-                Image(systemName: "plus.circle.fill")
-                    .font(.title3)
-                Text("New Team")
-                    .font(.headline)
+        VStack(spacing: 12) {
+            Button {
+                showingTeamCreation = true
+            } label: {
+                HStack {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title3)
+                    Text("New Team")
+                        .font(.headline)
+                }
+                .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 60)
+                .background(
+                    RoundedRectangle(cornerRadius: 20)
+                        .fill(.ultraThinMaterial)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 20)
+                                .stroke(Color.primary.opacity(0.3), style: StrokeStyle(lineWidth: 2, dash: [8, 4]))
+                        )
+                )
+                .padding(.horizontal)
             }
-            .foregroundStyle(.primary)
-            .frame(maxWidth: .infinity)
-            .frame(height: 60)
-            .background(
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(.ultraThinMaterial)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 20)
-                            .stroke(Color.primary.opacity(0.3), style: StrokeStyle(lineWidth: 2, dash: [8, 4]))
-                    )
-            )
-            .padding(.horizontal)
+
+            Button {
+                showingImportTeam = true
+            } label: {
+                Text("Link an existing team")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
     

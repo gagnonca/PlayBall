@@ -29,6 +29,7 @@ struct EmojiPickerView: View {
     @State private var suggestions: [String] = []
     @State private var isLoadingSuggestions = false
     @State private var showingImagePlayground = false
+    @State private var isPreparingPlayground = false
 
     // Persist simple "recents" list as a single string (🔹-delimited)
     @AppStorage("emojiPickerRecents") private var recentStorage: String = ""
@@ -201,19 +202,34 @@ struct EmojiPickerView: View {
 
     private var aiMascotRow: some View {
         Button {
+            isPreparingPlayground = true
             showingImagePlayground = true
         } label: {
             HStack {
-                Label("Create AI Mascot Image", systemImage: "wand.and.stars")
-                    .font(.subheadline.weight(.medium))
+                if isPreparingPlayground {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text("Preparing…")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.secondary)
+                } else {
+                    Label("Create AI Mascot Image", systemImage: "wand.and.stars")
+                        .font(.subheadline.weight(.medium))
+                }
                 Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                if !isPreparingPlayground {
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .padding(.horizontal)
         }
         .buttonStyle(.plain)
+        .disabled(isPreparingPlayground)
+        .onChange(of: showingImagePlayground) { _, isShowing in
+            if !isShowing { isPreparingPlayground = false }
+        }
     }
 
     private var suggestionsRow: some View {

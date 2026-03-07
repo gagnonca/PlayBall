@@ -11,6 +11,7 @@ struct GameOverviewSheet: View {
     let plan: SubstitutionPlan
     let currentIndex: Int
     let periodLengthMinutes: Int
+    let gameFormat: GameFormat
     
     @Environment(\.teamTheme) private var theme
     @Environment(\.dismiss) private var dismiss
@@ -65,7 +66,7 @@ struct GameOverviewSheet: View {
         VStack(spacing: 0) {
             // Quarter header
             HStack {
-                Text("Quarter \(quarter)")
+                Text("\(gameFormat.displayName) \(quarter)")
                     .font(.headline)
                     .foregroundStyle(.primary)
                 
@@ -111,7 +112,7 @@ struct GameOverviewSheet: View {
             
             // Player pills
             FlowLayout(items: seg.players, spacing: 8) { player in
-                PlayerPill(name: player.name, tint: player.tint)
+                PlayerPill(name: player.name, tint: player.tint, size:.medium)
                     .opacity(isPast ? 0.5 : 1.0)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -212,5 +213,5 @@ private struct QuarterSegmentInfo: Identifiable {
 #Preview {
     let game = Coach.previewCoach.teams.first!.games.first!
     let plan = game.buildSubstitutionPlan()
-    GameOverviewSheet(plan: plan, currentIndex: 2, periodLengthMinutes: game.periodLengthMinutes)
+    GameOverviewSheet(plan: plan, currentIndex: 2, periodLengthMinutes: game.periodLengthMinutes, gameFormat: game.numberOfPeriods)
 }

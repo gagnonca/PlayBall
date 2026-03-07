@@ -23,6 +23,8 @@ struct SessionSelection: Identifiable {
 struct TrainingSessionsView: View {
     let team: Team
     @Binding var isDismissed: Bool
+    @Environment(\.teamTheme) private var theme
+    private var accent: Color { PlayerPalette.closest(toEither: theme.start, or: theme.end) }
     @State private var sessionList: SessionListResponse?
     @State private var isLoading = false
     @State private var errorMessage: String?
@@ -287,13 +289,13 @@ struct TrainingSessionsView: View {
                         HStack {
                             Text("Past Sessions (\(pastSessions.count))")
                                 .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.primary.opacity(0.7))
-                            
+                                .foregroundStyle(accent)
+
                             Spacer()
-                            
+
                             Image(systemName: showingPastSessions ? "chevron.up" : "chevron.down")
                                 .font(.caption.weight(.semibold))
-                                .foregroundStyle(.primary.opacity(0.5))
+                                .foregroundStyle(accent.opacity(0.7))
                         }
                         .padding(.vertical, 8)
                         .contentShape(Rectangle())

@@ -175,6 +175,7 @@ struct ShareTeamView: View {
                         .padding(.vertical, 14)
                         .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.15)))
                     }
+                    .buttonStyle(.plain)
                 }
             }
 

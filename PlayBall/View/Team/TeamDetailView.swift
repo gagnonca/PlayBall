@@ -127,7 +127,7 @@ struct TeamDetailView: View {
                             ProgressView()
                                 .controlSize(.small)
                         } else {
-                            Image(systemName: hasShareCode ? "icloud.fill" : "iphone")
+                            Image(systemName: hasShareCode ? "checkmark.icloud" : "iphone")
                                 .font(.body.weight(.medium))
                         }
                     }
@@ -220,7 +220,7 @@ struct TeamDetailView: View {
 
     @ViewBuilder
     private var heroSection: some View {
-        if activeTeams.count > 1 {
+        if activeTeams.count > 1 && team.isActive {
             // Paged TabView — dot indicators show which team is selected
             TabView(selection: selectionBinding) {
                 ForEach(activeTeams) { t in
@@ -256,6 +256,8 @@ struct TrainingSessionsSection: View {
 struct ImprovedGamesSection: View {
     @Binding var team: Team
     @Binding var showingGameCreation: Bool
+    @Environment(\.teamTheme) private var theme
+    private var accent: Color { PlayerPalette.closest(toEither: theme.start, or: theme.end) }
     @State private var showingPastGames = false
 
     private var today: Date { Calendar.current.startOfDay(for: Date()) }
@@ -309,11 +311,11 @@ struct ImprovedGamesSection: View {
                         HStack {
                             Text("Past Games (\(pastGames.count))")
                                 .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.primary.opacity(0.7))
+                                .foregroundStyle(accent)
                             Spacer()
                             Image(systemName: showingPastGames ? "chevron.up" : "chevron.down")
                                 .font(.caption.weight(.semibold))
-                                .foregroundStyle(.primary.opacity(0.5))
+                                .foregroundStyle(accent.opacity(0.7))
                         }
                         .padding(.vertical, 8)
                         .contentShape(Rectangle())
@@ -473,7 +475,7 @@ struct RosterSection: View {
                         .foregroundStyle(.primary.opacity(0.7))
                 } else {
                     FlowLayout(items: players.sortedByName, spacing: 8) { player in
-                        PlayerPill(name: player.name, tint: player.tint)
+                        PlayerPill(name: player.name, tint: player.tint, size: .medium)
                     }
                 }
             }

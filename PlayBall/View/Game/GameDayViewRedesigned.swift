@@ -100,7 +100,8 @@ struct GameDayView: View {
             GameOverviewSheet(
                 plan: session.substitutionState.plan,
                 currentIndex: session.substitutionState.currentIndex,
-                periodLengthMinutes: game.periodLengthMinutes
+                periodLengthMinutes: game.periodLengthMinutes,
+                gameFormat: game.numberOfPeriods
             )
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
@@ -151,16 +152,19 @@ struct GameDayView: View {
     }
     
     // MARK: - Swipe Up Hint
-    
     private var swipeUpHint: some View {
         VStack(spacing: 8) {
             Image(systemName: "chevron.compact.up")
                 .font(.title2)
                 .foregroundStyle(.secondary)
             
-            Text("Swipe up for full plan")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Button {
+                showingGameOverview = true
+            } label: {
+                Text("Swipe up for full plan")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .opacity(0.7)
     }
@@ -174,7 +178,7 @@ struct NextPlayersSection: View {
     var body: some View {
         GlassCard(title: "Next On Field") {
             FlowLayout(items: state.nextPlayers, spacing: 8) { player in
-                PlayerPillSized(name: player.name, tint: player.tint, size: .large)
+                PlayerPill(name: player.name, tint: player.tint, size: .large)
             }
         }
     }
@@ -267,7 +271,7 @@ struct CompactGameInfoSection: View {
                             .foregroundStyle(.tertiary)
                     } else {
                         FlowLayout(items: state.currentPlayers, spacing: 6) { player in
-                            PlayerPillSized(name: player.name, tint: player.tint, size: .small)
+                            PlayerPill(name: player.name, tint: player.tint, size: .medium)
                         }
                     }
                 }
@@ -426,3 +430,4 @@ struct TimerResyncSheet: View {
         )
     }
 }
+

@@ -62,9 +62,9 @@ struct TeamCard: View {
                             
                             Spacer()
 
-                            Image(systemName: isCloudSynced ? "icloud.fill" : "iphone")
-                                .font(.caption)
-                                .foregroundStyle(.primary.opacity(0.6))
+//                            Image(systemName: isCloudSynced ? "icloud.fill" : "iphone")
+//                                .font(.caption)
+//                                .foregroundStyle(.primary.opacity(0.6))
                         }
 
                         Text(seasonLabel)

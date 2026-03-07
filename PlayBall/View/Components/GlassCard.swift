@@ -14,6 +14,9 @@ struct GlassCard<Content: View>: View {
     var onButtonTap: (() -> Void)? = nil
     var content: () -> Content
 
+    @Environment(\.teamTheme) private var theme
+    private var accent: Color { PlayerPalette.closest(toEither: theme.start, or: theme.end) }
+
     private var showsHeader: Bool {
         title != nil || sfSymbol != nil || (buttonSymbol != nil && onButtonTap != nil)
     }
@@ -26,6 +29,7 @@ struct GlassCard<Content: View>: View {
                         Label(title, systemImage: sfSymbol)
                             .font(.headline.bold())
                             .foregroundStyle(.primary)
+                            .labelStyle(TintedIconLabelStyle(tint: accent))
                             .padding(.bottom, 4)
                     } else if let title {
                         Text(title)
@@ -35,7 +39,7 @@ struct GlassCard<Content: View>: View {
                     } else if let sfSymbol {
                         Image(systemName: sfSymbol)
                             .font(.headline.bold())
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(accent)
                             .padding(.bottom, 4)
                     }
 
@@ -45,19 +49,30 @@ struct GlassCard<Content: View>: View {
                         Button(action: onButtonTap) {
                             Image(systemName: buttonSymbol)
                                 .font(.headline)
-                                .foregroundStyle(.primary)
+                                .foregroundStyle(accent)
                         }
                         .buttonStyle(.plain)
                     }
                 }
                 .padding(.bottom, 4)
             }
-        
+
             content()
         }
         .padding()
         .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .padding(.horizontal)
+    }
+}
+
+// Icon tinted with team color, title stays primary
+private struct TintedIconLabelStyle: LabelStyle {
+    let tint: Color
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) {
+            configuration.icon.foregroundStyle(tint)
+            configuration.title.foregroundStyle(.primary)
+        }
     }
 }
 
