@@ -19,6 +19,7 @@ struct Game: Identifiable, Hashable, Codable {
     var subsPerInterval: Int?               // players swapped per sub; nil = full rotation (all playersOnField)
     var periodLengthMinutes: Int            // length of each "period" of a game
     var numberOfPeriods: GameFormat    // .quarter = 4, .half = 2
+    var customSubInterval: TimeInterval?    // manual override for sub duration (seconds); nil = use style
 
     init(
         id: UUID = UUID(),
@@ -31,6 +32,7 @@ struct Game: Identifiable, Hashable, Codable {
         subsPerInterval: Int? = nil,
         periodLengthMinutes: Int = 10,
         numberOfPeriods: GameFormat = .quarter,
+        customSubInterval: TimeInterval? = nil,
     ) {
         self.id = id
         self.name = name
@@ -42,6 +44,7 @@ struct Game: Identifiable, Hashable, Codable {
         self.subsPerInterval = subsPerInterval
         self.periodLengthMinutes = periodLengthMinutes
         self.numberOfPeriods = numberOfPeriods
+        self.customSubInterval = customSubInterval
     }
 
     // Custom decoder so fields added after v1 don't break existing saved data.
@@ -57,5 +60,6 @@ struct Game: Identifiable, Hashable, Codable {
         subsPerInterval    = try c.decodeIfPresent(Int.self,     forKey: .subsPerInterval)
         periodLengthMinutes = try c.decode(Int.self,             forKey: .periodLengthMinutes)
         numberOfPeriods    = try c.decode(GameFormat.self,       forKey: .numberOfPeriods)
+        customSubInterval  = try c.decodeIfPresent(TimeInterval.self, forKey: .customSubInterval)
     }
 }

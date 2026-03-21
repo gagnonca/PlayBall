@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlayBall Sub Planner</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #111827;
+      color: #e5e7eb;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      background: #1f2937;
+      padding: 12px 20px;
+      font-size: 17px;
+      font-weight: 700;
+      border-bottom: 1px solid #374151;
+      flex-shrink: 0;
+    }
+
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── Controls panel ── */
+    .controls {
+      width: 300px;
+      background: #1f2937;
+      border-right: 1px solid #374151;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+
+    .divider {
+      height: 1px;
+      background: #374151;
+    }
+
+    /* Players */
+    .player-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .player-btn {
+      padding: 4px 11px;
+      border-radius: 20px;
+      border: 2px solid;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.12s, background 0.12s;
+    }
+
+    .player-btn.on {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .player-btn.off {
+      opacity: 0.3;
+    }
+
+    /* Sliders */
+    .slider-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .slider-header strong {
+      color: #f3f4f6;
+      font-size: 13px;
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: #60a5fa;
+      cursor: pointer;
+    }
+
+    /* Interval buttons */
+    .interval-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 7px 0;
+      border-radius: 8px;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.12s;
+    }
+
+    .btn:hover {
+      opacity: 0.85;
+    }
+
+    .btn-blue {
+      background: #3b82f6;
+      color: #fff;
+    }
+
+    .btn-dark {
+      background: #374151;
+      color: #d1d5db;
+    }
+
+    /* Stats */
+    .stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+    }
+
+    .stat-name {
+      width: 62px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stat-bar-wrap {
+      flex: 1;
+      height: 12px;
+      background: #374151;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .stat-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.18s;
+    }
+
+    .stat-fair-line {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      width: 2px;
+      background: #fff4;
+      pointer-events: none;
+    }
+
+    .stat-time {
+      width: 36px;
+      text-align: right;
+      color: #9ca3af;
+    }
+
+    /* Math note */
+    .math-note {
+      background: #1e3a5f;
+      border: 1px solid #2563eb40;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 11px;
+      color: #93c5fd;
+      line-height: 1.5;
+    }
+
+    .math-note strong {
+      color: #bfdbfe;
+    }
+
+    /* ── Schedule panel ── */
+    .schedule {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .summary-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .sum-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 80px;
+    }
+
+    .sum-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #6b7280;
+    }
+
+    .sum-val {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .sum-sub {
+      font-size: 10px;
+      color: #9ca3af;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .badge-green {
+      background: #064e3b;
+      color: #34d399;
+    }
+
+    .badge-yellow {
+      background: #451a03;
+      color: #fbbf24;
+    }
+
+    .badge-red {
+      background: #4c0519;
+      color: #f87171;
+    }
+
+    /* Period */
+    .period-head {
+      font-size: 16px;
+      font-weight: 700;
+      padding: 10px 0 6px;
+      border-bottom: 1px solid #374151;
+      margin-bottom: 6px;
+    }
+
+    .period-head:not(:first-child) {
+      margin-top: 20px;
+    }
+
+    /* Segment row */
+    .seg-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      margin-bottom: 3px;
+    }
+
+    .time-col {
+      width: 58px;
+      text-align: right;
+      font-size: 10.5px;
+      color: #6b7280;
+      line-height: 1.45;
+      padding-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .pill {
+      padding: 3px 11px;
+      border-radius: 20px;
+      border: 2px solid;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .empty {
+      text-align: center;
+      color: #4b5563;
+      padding: 60px 20px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>⚽ PlayBall Sub Planner</header>
+
+  <div class="main">
+    <!-- Controls -->
+    <div class="controls">
+
+      <div>
+        <div class="section-title">Players (click to toggle)</div>
+        <div class="player-grid" id="playerGrid"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div>
+        <div class="section-title">Game Settings</div>
+        <div class="slider-list">
+          <div class="slider-item">
+            <div class="slider-header"><span>Players on Field</span><strong id="lField">4</strong></div>
+            <input type="range" id="sField" min="1" max="11" value="4" step="1">
+          </div>
+          <div class="slider-item">
+            <div class="slider-header"><span>Period Length</span><strong id="lPeriod">10 min</strong></div>
+            <input type="range" id="sPeriod" min="1" max="30" value="10" step="1">
+          </div>
+          <div class="slider-item">
+            <div class="slider-header"><span>Number of Periods</span><strong id="lPeriods">4 — Quarters</strong></div>
+            <input type="range" id="sPeriods" min="1" max="4" value="4" step="1">
+          </div>
+          <div class="slider-item">
+            <div class="slider-header"><span>Players Swapped / Sub</span><strong id="lSwap">4</strong></div>
+            <input type="range" id="sSwap" min="1" max="4" value="4" step="1">
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div>
+        <div class="section-title">Sub Interval</div>
+        <div class="slider-list">
+          <div class="slider-item">
+            <div class="slider-header"><span>Substitute every</span>
+              <span style="display:flex;align-items:center;gap:4px">
+                <input type="number" id="nMin" min="0" max="30" value="3"
+                  style="width:34px;background:#374151;border:1px solid #4b5563;border-radius:4px;color:#f3f4f6;font-size:12px;font-weight:600;padding:1px 4px;text-align:right">
+                <span style="color:#6b7280;font-size:11px">m</span>
+                <input type="number" id="nSec" min="0" max="59" value="38"
+                  style="width:34px;background:#374151;border:1px solid #4b5563;border-radius:4px;color:#f3f4f6;font-size:12px;font-weight:600;padding:1px 4px;text-align:right">
+                <span style="color:#6b7280;font-size:11px">s</span>
+              </span>
+            </div>
+            <input type="range" id="sInterval" min="1" max="600" value="218" step="1">
+          </div>
+        </div>
+        <div class="interval-btns">
+          <button class="btn btn-blue" onclick="setFair()">Set Fair</button>
+          <button class="btn btn-dark" onclick="setShort()">Short</button>
+          <button class="btn btn-dark" onclick="setLong()">Long</button>
+        </div>
+        <div id="mathNote" class="math-note" style="margin-top:10px"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div>
+        <div class="section-title">Play Time per Player</div>
+        <div class="stats-list" id="statsGrid"></div>
+      </div>
+
+    </div>
+
+    <!-- Schedule -->
+    <div class="schedule" id="schedule">
+      <div class="empty">Select players and adjust settings to preview the substitution plan.</div>
+    </div>
+  </div>
+
+  <script>
+    const ALL = [
+      { name: 'Addy', color: '#F87171' },
+      { name: 'Amelia', color: '#FB923C' },
+      { name: 'Haley', color: '#FBBF24' },
+      { name: 'Samara', color: '#34D399' },
+      { name: 'Brooke', color: '#F472B6' },
+      { name: 'Emma', color: '#EC4899' },
+      { name: 'Luna', color: '#A78BFA' },
+      { name: 'Harbor', color: '#60A5FA' },
+      { name: 'Lyla', color: '#22D3EE' },
+      { name: 'Kealan', color: '#818CF8' },
+      { name: 'Aubrey', color: '#2DD4BF' },
+    ];
+    const COLOR = {};
+    ALL.forEach(p => COLOR[p.name] = p.color);
+
+    let active = new Set(ALL.map(p => p.name));
+
+    function gcd(a, b) { while (b) { let t = b; b = a % b; a = t; } return a; }
+
+    function minFairSegments(n, f, s) {
+      let step = Math.min(s, f);
+      while (step > 1 && f % gcd(n, step) !== 0) step--;
+      return n / gcd(n, step);
+    }
+
+    function fmt(sec) {
+      sec = Math.round(sec);
+      const m = Math.floor(sec / 60), s = sec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+    function fmtMin(sec) {
+      const m = (sec / 60).toFixed(1);
+      return m.endsWith('.0') ? `${parseInt(m)} min` : `${m} min`;
+    }
+
+    function buildSegments(players, f, step, ivSec, totalSec) {
+      const n = players.length;
+      if (!n || !f) return [];
+      if (n <= f) return [{ players: players.slice(0, f), start: 0, end: totalSec }];
+
+      let s = Math.min(step, f);
+      while (s > 1 && f % gcd(n, s) !== 0) s--;
+
+      const out = [];
+      let idx = 0, t = 0;
+      while (t < totalSec - 0.5) {
+        const end = Math.min(t + ivSec, totalSec);
+        const group = [];
+        for (let j = 0; j < f; j++) group.push(players[(idx + j) % n]);
+        out.push({ players: group, start: t, end });
+        idx = (idx + s) % n;
+        t += ivSec;
+      }
+      return out;
+    }
+
+    function render() {
+      const f0 = +document.getElementById('sField').value;
+      const pMin = +document.getElementById('sPeriod').value;
+      const nPer = +document.getElementById('sPeriods').value;
+      const swap0 = +document.getElementById('sSwap').value;
+      const ivSec = +document.getElementById('sInterval').value;
+
+      const players = ALL.filter(p => active.has(p.name)).map(p => p.name);
+      const n = players.length;
+      const f = Math.min(f0, n);
+      const swap = Math.min(swap0, f);
+      const totalSec = pMin * nPer * 60;
+      const pSec = pMin * 60;
+      const fairTime = n > 0 ? totalSec * f / n : 0;
+
+      // Clamp swap slider
+      const swapEl = document.getElementById('sSwap');
+      swapEl.max = Math.max(1, f);
+      if (swap0 > f) swapEl.value = f;
+
+      // Clamp interval slider to [1, periodLength] in 1-second steps
+      const ivEl = document.getElementById('sInterval');
+      ivEl.min = 1;
+      ivEl.max = pSec;
+      ivEl.step = 1;
+      if (+ivEl.value > pSec) ivEl.value = pSec;
+      if (+ivEl.value < 1)    ivEl.value = 1;
+
+      // Labels
+      document.getElementById('lField').textContent = f;
+      document.getElementById('lPeriod').textContent = `${pMin} min`;
+      document.getElementById('lSwap').textContent = swap;
+      const periodName = ['', 'Full Game', 'Halves', '3 Periods', 'Quarters'][nPer] || `${nPer}`;
+      document.getElementById('lPeriods').textContent = `${nPer} — ${periodName}`;
+      document.getElementById('lInterval').textContent = fmt(ivSec);
+      // Sync m:s inputs with slider (only if user isn't actively editing them)
+      if (document.activeElement !== document.getElementById('nMin') &&
+          document.activeElement !== document.getElementById('nSec')) {
+        document.getElementById('nMin').value = Math.floor(ivSec / 60);
+        document.getElementById('nSec').value = ivSec % 60;
+      }
+
+      // Math note
+      const noteEl = document.getElementById('mathNote');
+      if (n > f) {
+        const minSegs = minFairSegments(n, f, swap);
+        const fairIv = totalSec / minSegs;
+        const isSpecial = minSegs === n;
+        noteEl.innerHTML = `
+        <strong>${n} players, ${f} on field</strong><br>
+        gcd(${n}, ${swap}) = ${gcd(n, swap)} &nbsp;→&nbsp;
+        min fair segments: <strong>${minSegs}</strong><br>
+        Perfectly fair interval: <strong>${fmt(fairIv)}</strong>
+        ${isSpecial ? '<br><span style="color:#fbbf24">⚠ Prime / coprime — no shorter fair option</span>' : ''}
+      `;
+      } else {
+        noteEl.innerHTML = n > 0
+          ? `<strong>${n} players ≤ ${f} on field</strong><br>Everyone plays the whole game.`
+          : `<strong>No players selected</strong>`;
+      }
+
+      // Build plan
+      const segs = buildSegments(players, f, swap, ivSec, totalSec);
+
+      // Play times
+      const pt = {};
+      players.forEach(p => pt[p] = 0);
+      segs.forEach(s => {
+        const dur = s.end - s.start;
+        s.players.forEach(p => { if (pt[p] !== undefined) pt[p] += dur; });
+      });
+
+      const times = players.map(p => pt[p]);
+      const maxT = Math.max(...times, 0.01);
+      const minT = Math.min(...times, maxT);
+      const diff = maxT - minT;
+
+      // Stats panel
+      const statsEl = document.getElementById('statsGrid');
+      if (!players.length) {
+        statsEl.innerHTML = '<div style="color:#4b5563;font-size:12px">No players selected</div>';
+      } else {
+        const fairPct = maxT > 0 ? fairTime / maxT * 100 : 0;
+        statsEl.innerHTML = players.map(p => {
+          const t = pt[p];
+          const pct = maxT > 0 ? t / maxT * 100 : 0;
+          const c = COLOR[p];
+          const over = t > fairTime + 5;
+          const under = t < fairTime - 5;
+          const timeColor = over ? '#fbbf24' : under ? '#f87171' : '#9ca3af';
+          return `
+          <div class="stat-row">
+            <span class="stat-name" style="color:${c}">${p}</span>
+            <div class="stat-bar-wrap">
+              <div class="stat-bar" style="width:${pct}%;background:${c}55"></div>
+              <div class="stat-fair-line" style="left:${fairPct}%"></div>
+            </div>
+            <span class="stat-time" style="color:${timeColor}">${fmt(t)}</span>
+          </div>`;
+        }).join('');
+      }
+
+      // Schedule
+      const schedEl = document.getElementById('schedule');
+      if (!players.length) {
+        schedEl.innerHTML = '<div class="empty">Select at least one player to preview the plan.</div>';
+        return;
+      }
+
+      let badgeClass = 'badge-green', badgeLabel = 'Perfectly Fair';
+      if (diff > 180) { badgeClass = 'badge-red'; badgeLabel = `${fmt(diff)} imbalance`; }
+      else if (diff > 20) { badgeClass = 'badge-yellow'; badgeLabel = `~${fmt(diff)} imbalance`; }
+
+      const numSubs = Math.max(segs.length - 1, 0);
+
+      let html = `
+      <div class="summary-bar">
+        <div class="sum-item">
+          <span class="sum-label">Total Game</span>
+          <span class="sum-val">${pMin * nPer}</span>
+          <span class="sum-sub">minutes</span>
+        </div>
+        <div class="sum-item">
+          <span class="sum-label">Substitutions</span>
+          <span class="sum-val">${numSubs}</span>
+          <span class="sum-sub">every ${fmt(ivSec)}</span>
+        </div>
+        <div class="sum-item">
+          <span class="sum-label">Fair Time / Player</span>
+          <span class="sum-val">${fmtMin(fairTime)}</span>
+          <span class="sum-sub">${n} players, ${f} on field</span>
+        </div>
+        <div class="sum-item">
+          <span class="sum-label">Balance</span>
+          <span class="badge ${badgeClass}">${badgeLabel}</span>
+        </div>
+      </div>`;
+
+      const pLabel = nPer === 2 ? 'Half' : nPer === 4 ? 'Quarter' : 'Period';
+
+      for (let p = 0; p < nPer; p++) {
+        const pStart = p * pSec, pEnd = (p + 1) * pSec;
+        const pSegs = segs.filter(s => s.start < pEnd && s.end > pStart);
+        if (!pSegs.length) continue;
+        html += `<div class="period-head">${pLabel} ${p + 1}</div>`;
+        pSegs.forEach(seg => {
+          const dStart = Math.max(seg.start - pStart, 0);
+          const dEnd = Math.min(seg.end - pStart, pSec);
+          const pills = seg.players.map(name => {
+            const c = COLOR[name] || '#aaa';
+            return `<span class="pill" style="color:${c};border-color:${c}">${name}</span>`;
+          }).join('');
+          html += `
+          <div class="seg-row">
+            <div class="time-col">${fmt(dStart)}<br>to<br>${fmt(dEnd)}</div>
+            <div class="pills">${pills}</div>
+          </div>`;
+        });
+      }
+
+      schedEl.innerHTML = html;
+    }
+
+    function setFair() {
+      const f = Math.min(+document.getElementById('sField').value, active.size);
+      const pMin = +document.getElementById('sPeriod').value;
+      const nPer = +document.getElementById('sPeriods').value;
+      const swap = +document.getElementById('sSwap').value;
+      const n = active.size;
+      if (n <= f) return;
+      const totalSec = pMin * nPer * 60;
+      const segs = minFairSegments(n, f, swap);
+      document.getElementById('sInterval').value = Math.round(totalSec / segs);
+      render();
+    }
+
+    function setShort() {
+      const f = Math.min(+document.getElementById('sField').value, active.size);
+      const pMin = +document.getElementById('sPeriod').value;
+      const nPer = +document.getElementById('sPeriods').value;
+      const n = active.size;
+      if (n <= f) return;
+      // short = n segments
+      const totalSec = pMin * nPer * 60;
+      document.getElementById('sInterval').value = Math.round(totalSec / n);
+      render();
+    }
+
+    function setLong() {
+      const f = Math.min(+document.getElementById('sField').value, active.size);
+      const pMin = +document.getElementById('sPeriod').value;
+      const nPer = +document.getElementById('sPeriods').value;
+      const swap = +document.getElementById('sSwap').value;
+      const n = active.size;
+      if (n <= f) return;
+      const totalSec = pMin * nPer * 60;
+      const minSegs = minFairSegments(n, f, swap);
+      // long = half as many segments as short (n/2), or minFairSegs if that's already < n
+      const longSegs = minSegs < n ? minSegs : Math.max(2, Math.floor(n / 2));
+      document.getElementById('sInterval').value = Math.round(totalSec / longSegs);
+      render();
+    }
+
+    // Player toggles
+    function initGrid() {
+      document.getElementById('playerGrid').innerHTML = ALL.map(p => `
+      <button class="player-btn ${active.has(p.name) ? 'on' : 'off'}"
+        style="color:${p.color};border-color:${p.color}"
+        onclick="toggleP('${p.name}')">${p.name}</button>
+    `).join('');
+    }
+
+    function toggleP(name) {
+      if (active.has(name)) { if (active.size > 1) active.delete(name); }
+      else active.add(name);
+      initGrid();
+      render();
+    }
+
+    ['sField', 'sPeriod', 'sPeriods', 'sSwap', 'sInterval'].forEach(id =>
+      document.getElementById(id).addEventListener('input', render)
+    );
+
+    // m:s number inputs → update slider then render
+    function syncFromInputs() {
+      const m = Math.max(0, +document.getElementById('nMin').value || 0);
+      const s = Math.min(59, Math.max(0, +document.getElementById('nSec').value || 0));
+      const total = m * 60 + s;
+      if (total < 1) return;
+      document.getElementById('sInterval').value = total;
+      render();
+    }
+    document.getElementById('nMin').addEventListener('input', syncFromInputs);
+    document.getElementById('nSec').addEventListener('input', syncFromInputs);
+
+    initGrid();
+    render();
+  </script>
+</body>
+
+</html>

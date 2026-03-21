@@ -122,18 +122,19 @@ class TrainingAPIService {
         
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "GET"
-        
+        urlRequest.setValue("1", forHTTPHeaderField: "X-PlayBall-Version")
+
         let (data, response) = try await session.data(for: urlRequest)
-        
+
         print("🌐 [TrainingAPI] Response received")
-        
+
         guard let httpResponse = response as? HTTPURLResponse else {
             print("❌ [TrainingAPI] Invalid response type")
             throw TrainingAPIError.invalidResponse
         }
-        
+
         print("🌐 [TrainingAPI] HTTP Status: \(httpResponse.statusCode)")
-        
+
         // Log raw response data
         if let jsonString = String(data: data, encoding: .utf8) {
             print("📦 [TrainingAPI] Raw JSON Response:")
@@ -141,16 +142,16 @@ class TrainingAPIService {
         } else {
             print("⚠️ [TrainingAPI] Could not convert response to string")
         }
-        
+
         // Handle error status codes
         if httpResponse.statusCode != 200 {
             return try handleErrorResponse(statusCode: httpResponse.statusCode, data: data)
         }
-        
+
         let decoder = JSONDecoder()
-        
+
         print("🔍 [TrainingAPI] Attempting to decode JSON...")
-        
+
         do {
             let detailResponse = try decoder.decode(SessionDetailResponse.self, from: data)
             

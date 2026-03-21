@@ -25,6 +25,12 @@ extension Game {
         let n = players.count
         let f = playersOnField
         let totalGameSeconds = Double(self.numberOfPeriods.rawValue * periodLengthMinutes * 60)
+
+        // Use custom interval if set, otherwise calculate from style
+        if let customInterval = customSubInterval {
+            return buildSegmentsWithCustomInterval(players, customInterval: customInterval, totalSeconds: totalGameSeconds)
+        }
+
         // Determine how many players to swap per substitution interval.
         // Fairness condition: gcd(n, s) must divide f, so every player gets
         // equal segments over one full cycle (n / gcd(n,s) steps).
@@ -38,9 +44,10 @@ extension Game {
 
         // .short  → one "rotation" per player: n segments, each player plays equally often.
         // .long   → minimum fair segments: cycleLength segments, maximally long shifts.
-        // (For prime n, cycleLength == n so both styles produce the same count;
-        //  for composite n they diverge, e.g. n=6 s=2 → short=6 vs long=3.)
-        let totalSegments = substitutionStyle == .short ? n : cycleLength
+        //           When n and s are coprime (gcd=1), cycleLength == n and no fair reduction
+        //           is possible (e.g. prime n); fall back to n/2 to guarantee longer intervals.
+        let longSegments = cycleLength < n ? cycleLength : max(2, n / 2)
+        let totalSegments = substitutionStyle == .short ? n : longSegments
         let segmentLengthSeconds = totalGameSeconds / Double(totalSegments)
 
         // Build segments using a sliding window of size f, advancing by s each step.
@@ -56,6 +63,32 @@ extension Game {
         }
 
         return SubstitutionPlan(subDuration: segmentLengthSeconds, segments: segments, availablePlayers: players)
+    }
+
+    /// Builds a substitution plan with a custom interval, prioritizing fairness over exact intervals
+    private func buildSegmentsWithCustomInterval(_ players: [Player], customInterval: TimeInterval, totalSeconds: Double) -> SubstitutionPlan {
+        let n = players.count
+        let f = playersOnField
+        var s = min(subsPerInterval ?? f, f)
+        while s > 1 && f % gcd(n, s) != 0 {
+            s -= 1
+        }
+
+        // Build segments using the custom interval
+        var segments: [SubSegment] = []
+        var startIndex = 0
+        var elapsed = 0.0
+
+        while elapsed < totalSeconds - 0.5 {
+            let group = (0..<f).map { offset in
+                players[(startIndex + offset) % n]
+            }
+            segments.append(SubSegment(players: group))
+            elapsed += customInterval
+            startIndex = (startIndex + s) % n
+        }
+
+        return SubstitutionPlan(subDuration: customInterval, segments: segments, availablePlayers: players)
     }
 
     private func gcd(_ a: Int, _ b: Int) -> Int {
