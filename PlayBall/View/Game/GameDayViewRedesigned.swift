@@ -10,14 +10,14 @@ import SwiftUI
 struct GameDayView: View {
     @Binding var game: Game
     let team: Team
-    
+
     @State private var session: GameSession
     @State private var showingGameOverview = false
     @State private var showingGameEditor = false
     @State private var showingResyncSheet = false
     @State private var showingDeleteConfirmation = false
     @State private var shouldDeleteGame = false
-    
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -271,6 +271,19 @@ struct CompactGameInfoSection: View {
                             .foregroundStyle(.tertiary)
                     } else {
                         FlowLayout(items: state.currentPlayers, spacing: 6) { player in
+                            PlayerPill(name: player.name, tint: player.tint, size: .medium)
+                        }
+                    }
+                }
+
+                // Bench players with fairness hints
+                if !state.benchPlayers.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Bench")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+
+                        FlowLayout(items: state.benchPlayers, spacing: 6) { player in
                             PlayerPill(name: player.name, tint: player.tint, size: .medium)
                         }
                     }

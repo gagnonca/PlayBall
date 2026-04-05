@@ -28,8 +28,9 @@ struct SessionListItem: Identifiable, Codable, Hashable {
     
     var parsedDate: Date? {
         guard let dateString = date, !dateString.isEmpty else { return nil }
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withFullDate, .withDashSeparatorInDate]
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.timeZone = TimeZone.current
         return formatter.date(from: dateString)
     }
     
@@ -75,8 +76,9 @@ struct TrainingSession: Identifiable, Codable, Hashable {
     
     var date: Date? {
         guard let dateString = summary.date, !dateString.isEmpty else { return nil }
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withFullDate, .withDashSeparatorInDate]
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.timeZone = TimeZone.current
         return formatter.date(from: dateString)
     }
     
