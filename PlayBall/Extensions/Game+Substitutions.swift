@@ -44,9 +44,9 @@ extension Game {
 
         // .short  → one "rotation" per player: n segments, each player plays equally often.
         // .long   → minimum fair segments: cycleLength segments, maximally long shifts.
-        //           When n and s are coprime (gcd=1), cycleLength == n and no fair reduction
-        //           is possible (e.g. prime n); fall back to n/2 to guarantee longer intervals.
-        let longSegments = cycleLength < n ? cycleLength : max(2, n / 2)
+        //           For coprime n (e.g. prime), cycleLength = n, so .long = .short.
+        //           For composite n, cycleLength < n, enabling longer shifts.
+        let longSegments = cycleLength
         let totalSegments = substitutionStyle == .short ? n : longSegments
         let segmentLengthSeconds = totalGameSeconds / Double(totalSegments)
 

@@ -37,6 +37,9 @@ class Team: Identifiable, Codable {
     // Share code for linked training sessions from getplayball.app — persisted in JSON
     var trainingShareCode: String?
 
+    // Settings
+    var trackCaptains: Bool = false
+
     // MARK: - Codable
 
     enum CodingKeys: String, CodingKey {
@@ -53,6 +56,7 @@ class Team: Identifiable, Codable {
         case updatedAt = "_updatedAt"
         case shareCode
         case trainingShareCode
+        case trackCaptains = "_trackCaptains"
     }
 
     required init(from decoder: Decoder) throws {
@@ -70,6 +74,7 @@ class Team: Identifiable, Codable {
         updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? .distantPast
         shareCode = try container.decodeIfPresent(String.self, forKey: .shareCode)
         trainingShareCode = try container.decodeIfPresent(String.self, forKey: .trainingShareCode)
+        trackCaptains = try container.decodeIfPresent(Bool.self, forKey: .trackCaptains) ?? false
     }
 
     func encode(to encoder: Encoder) throws {
@@ -87,6 +92,7 @@ class Team: Identifiable, Codable {
         try container.encode(updatedAt, forKey: .updatedAt)
         try container.encodeIfPresent(shareCode, forKey: .shareCode)
         try container.encodeIfPresent(trainingShareCode, forKey: .trainingShareCode)
+        try container.encode(trackCaptains, forKey: .trackCaptains)
     }
 
     init(
@@ -102,7 +108,8 @@ class Team: Identifiable, Codable {
         isActive: Bool = true,
         updatedAt: Date = Date(),
         shareCode: String? = nil,
-        trainingShareCode: String? = nil
+        trainingShareCode: String? = nil,
+        trackCaptains: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -117,6 +124,7 @@ class Team: Identifiable, Codable {
         self.updatedAt = updatedAt
         self.shareCode = shareCode
         self.trainingShareCode = trainingShareCode
+        self.trackCaptains = trackCaptains
     }
 
     func addPlayer(_ player: Player) {

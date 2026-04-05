@@ -78,8 +78,14 @@ struct GameEditorForm: View {
         NavigationStack {
             Form {
                 GameDetailsSection(game: $game)
-                AvailablePlayersGameSection(availablePlayers: $game.availablePlayers, fullRoster: team.players)
+                AvailablePlayersGameSection(availablePlayers: $game.availablePlayers, captainID: $game.captainID, fullRoster: team.players, trackCaptains: team.trackCaptains)
                 GameSettingsSection(game: $game)
+            }
+            .onChange(of: game.availablePlayers) { oldPlayers, newPlayers in
+                // Clear captain if they're removed from available players
+                if let captainID = game.captainID, !newPlayers.contains(where: { $0.id == captainID }) {
+                    game.captainID = nil
+                }
             }
             .navigationTitle(title)
             .toolbar {
@@ -130,10 +136,12 @@ private struct GameDetailsSection: View {
 
 private struct AvailablePlayersGameSection: View {
     @Binding var availablePlayers: [Player]
+    @Binding var captainID: UUID?
     let fullRoster: [Player]
+    let trackCaptains: Bool
 
     var body: some View {
-        Section("Available Players") {
+        Section {
             if availablePlayers.isEmpty {
                 Text("No players selected").foregroundStyle(.secondary)
             } else {
@@ -142,12 +150,33 @@ private struct AvailablePlayersGameSection: View {
                         Text("\(index + 1). \(player.name)")
                             .foregroundStyle(player.tint)
                         Spacer()
+                        // Captain indicator — tap to toggle (only if tracking captains)
+                        if trackCaptains {
+                            Button {
+                                captainID = captainID == player.id ? nil : player.id
+                            } label: {
+                                if captainID == player.id {
+                                    Image(systemName: "star.fill")
+                                        .foregroundStyle(.orange)
+                                } else {
+                                    Image(systemName: "star")
+                                        .foregroundStyle(.gray.opacity(0.5))
+                                }
+                            }
+                            .buttonStyle(.borderless)
+                        }
                         Image(.reorder)
                             .foregroundStyle(.secondary)
                     }
                 }
                 .onDelete { availablePlayers.remove(atOffsets: $0) }
                 .onMove { availablePlayers.move(fromOffsets: $0, toOffset: $1) }
+            }
+        } header: {
+            Text("Available Players")
+        } footer: {
+            if trackCaptains {
+                Text("⭐ indicates captain")
             }
         }
 
@@ -427,68 +456,6 @@ private struct ManualSubstituteOverrideView: View {
         return totalGameSeconds * TimeInterval(f) / TimeInterval(n)
     }
 
-    var imbalance: TimeInterval {
-        maxPlaytime - minPlaytime
-    }
-
-    var balanceStatus: BalanceStatus {
-        if imbalance <= 20 { return .fair }
-        else if imbalance <= 180 { return .warning }
-        else { return .critical }
-    }
-
-    /// Finds the best substitution combinations to achieve fairness
-    var fairnessOptions: [FairnessOption] {
-        let n = game.availablePlayers.count
-        let f = game.playersOnField
-        let totalSeconds = Int(totalGameSeconds)
-        guard n > f else { return [] }
-
-        var options: [FairnessOption] = []
-        var seenIntervals: Set<Int> = []
-
-        // Try different sub intervals (4 minutes minimum to 10 minutes, stepping by 5 sec)
-        let minInterval = 4 * 60  // 4 minutes minimum
-        let maxInterval = min(10 * 60, totalSeconds)  // 10 minutes max
-
-        for interval in stride(from: minInterval, through: maxInterval, by: 5) {
-            // Try different swap counts (prioritize variety: 1, 2, 3, 4)
-            for swapCount in 1...min(f, 4) {
-                let stats = calculatePlaytimeStats(
-                    players: game.availablePlayers,
-                    interval: TimeInterval(interval),
-                    swapCount: swapCount,
-                    totalSeconds: totalSeconds
-                )
-
-                let imbalance = (stats.max() ?? 0) - (stats.min() ?? 0)
-                options.append(FairnessOption(
-                    interval: TimeInterval(interval),
-                    swapPerInterval: swapCount,
-                    imbalance: imbalance,
-                    playtimes: stats
-                ))
-            }
-        }
-
-        // Sort by imbalance, then deduplicate by interval to show variety
-        let sorted = options.sorted { $0.imbalance < $1.imbalance }
-        var result: [FairnessOption] = []
-
-        for option in sorted {
-            let roundedInterval = Int(option.interval / 5) * 5  // Round to nearest 5 sec
-            if !seenIntervals.contains(roundedInterval) {
-                result.append(option)
-                seenIntervals.insert(roundedInterval)
-                if result.count >= 3 {
-                    break
-                }
-            }
-        }
-
-        return result
-    }
-
     private func calculatePlaytimeStats(
         players: [Player],
         interval: TimeInterval,
@@ -520,60 +487,6 @@ private struct ManualSubstituteOverrideView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // Fair balance suggestions
-            if !fairnessOptions.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "sparkles")
-                            .foregroundStyle(.green)
-                        Text("Fair Balance Options")
-                            .font(.subheadline)
-                            .fontWeight(.semibold)
-                    }
-
-                    VStack(spacing: 8) {
-                        ForEach(fairnessOptions.prefix(3), id: \.id) { option in
-                            Button(action: {
-                                game.customSubInterval = option.interval
-                                game.subsPerInterval = option.swapPerInterval
-                                minutes = Int(option.interval) / 60
-                                seconds = Int(option.interval) % 60
-                            }) {
-                                HStack(spacing: 12) {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text("Every \(option.displayInterval)")
-                                            .font(.subheadline)
-                                            .fontWeight(.semibold)
-                                        Text("\(option.swapPerInterval) player\(option.swapPerInterval == 1 ? "" : "s") per sub")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-
-                                    Spacer()
-
-                                    VStack(alignment: .trailing, spacing: 4) {
-                                        Text(String(format: "±%d sec", Int(option.imbalance)))
-                                            .font(.caption.monospacedDigit())
-                                            .fontWeight(.semibold)
-                                            .foregroundStyle(option.imbalance < 20 ? .green : .orange)
-                                    }
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(10)
-                                .background(Color.gray.opacity(0.05))
-                                .cornerRadius(8)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-                .padding(10)
-                .background(Color.green.opacity(0.05))
-                .cornerRadius(8)
-
-                Divider()
-            }
-
             // Warning banner
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
@@ -662,81 +575,43 @@ private struct ManualSubstituteOverrideView: View {
                 )
             }
 
-            // Balance indicator
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("Time Balance")
-                        .font(.subheadline)
-                        .fontWeight(.semibold)
-                    Spacer()
-                    BalanceBadge(status: balanceStatus, imbalance: Int(imbalance))
-                }
-
-                // Playtime bars with fair-share line
-                VStack(spacing: 6) {
-                    ForEach(playtimeStats, id: \.player.id) { info in
-                        HStack(spacing: 8) {
-                            Text(info.player.name)
-                                .font(.caption)
-                                .foregroundStyle(info.player.tint)
-                                .frame(width: 50, alignment: .leading)
-
-                            GeometryReader { geo in
-                                ZStack(alignment: .leading) {
-                                    RoundedRectangle(cornerRadius: 4)
-                                        .fill(Color.gray.opacity(0.2))
-
-                                    RoundedRectangle(cornerRadius: 4)
-                                        .fill(info.player.tint.opacity(0.6))
-                                        .frame(width: geo.size.width * (info.playtime / max(maxPlaytime, 1)))
-
-                                    // Fair-share marker line
-                                    VStack {}
-                                        .frame(width: 1.5)
-                                        .background(Color.white.opacity(0.5))
-                                        .offset(x: geo.size.width * (fairShare / max(maxPlaytime, 1)))
-                                }
-                            }
-                            .frame(height: 12)
-
-                            Text(formatTime(Int(info.playtime)))
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                                .frame(width: 40, alignment: .trailing)
-                        }
-                    }
-                }
-                .padding(8)
-                .background(Color.gray.opacity(0.05))
-                .cornerRadius(6)
-
-                // Balance explanation
-                VStack(alignment: .leading, spacing: 6) {
+            // Playtime visualization
+            VStack(spacing: 6) {
+                ForEach(playtimeStats, id: \.player.id) { info in
                     HStack(spacing: 8) {
-                        Image(systemName: "info.circle.fill")
+                        Text(info.player.name)
                             .font(.caption)
-                        Text("Fair share: \(formatTime(Int(fairShare))) per player")
-                            .font(.caption)
-                    }
-                    .foregroundStyle(.secondary)
+                            .foregroundStyle(info.player.tint)
+                            .frame(width: 50, alignment: .leading)
 
-                    Group {
-                        switch balanceStatus {
-                        case .fair:
-                            Text("Everyone gets nearly equal playtime. ✓")
-                        case .warning:
-                            Text("Some players get \(formatTime(Int(imbalance))) more/less than others.")
-                        case .critical:
-                            Text("Large disparity: \(formatTime(Int(imbalance))) difference between players.")
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(Color.gray.opacity(0.2))
+
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(info.player.tint.opacity(0.6))
+                                    .frame(width: geo.size.width * (info.playtime / max(maxPlaytime, 1)))
+
+                                // Fair-share marker line
+                                VStack {}
+                                    .frame(width: 1.5)
+                                    .background(Color.white.opacity(0.5))
+                                    .offset(x: geo.size.width * (fairShare / max(maxPlaytime, 1)))
+                            }
                         }
+                        .frame(height: 12)
+
+                        Text(formatTime(Int(info.playtime)))
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .frame(width: 40, alignment: .trailing)
                     }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 }
-                .padding(8)
-                .background(balanceStatus.color.opacity(0.1))
-                .cornerRadius(6)
             }
+            .padding(8)
+            .background(Color.gray.opacity(0.05))
+            .cornerRadius(6)
 
             // Action buttons
             HStack(spacing: 12) {
@@ -773,82 +648,6 @@ private struct ManualSubstituteOverrideView: View {
 private struct PlaytimeInfo {
     let player: Player
     let playtime: TimeInterval
-}
-
-private struct FairnessOption: Identifiable {
-    let id = UUID()
-    let interval: TimeInterval
-    let swapPerInterval: Int
-    let imbalance: TimeInterval
-    let playtimes: [TimeInterval]
-
-    var displayInterval: String {
-        let m = Int(interval) / 60
-        let s = Int(interval) % 60
-        return String(format: "%d:%02d", m, s)
-    }
-
-    var avgPlaytime: TimeInterval {
-        playtimes.isEmpty ? 0 : playtimes.reduce(0, +) / TimeInterval(playtimes.count)
-    }
-}
-
-private enum BalanceStatus {
-    case fair       // < 20 seconds difference
-    case warning    // 20 sec - 3 min difference
-    case critical   // > 3 min difference
-
-    var color: Color {
-        switch self {
-        case .fair: return .green
-        case .warning: return .orange
-        case .critical: return .red
-        }
-    }
-
-    var label: String {
-        switch self {
-        case .fair: return "Fair (< 20s)"
-        case .warning: return "Slight Imbalance (20s - 3m)"
-        case .critical: return "Significant Imbalance (> 3m)"
-        }
-    }
-
-    var description: String {
-        switch self {
-        case .fair: return "Everyone gets nearly equal playtime."
-        case .warning: return "Some players get noticeably different time, but acceptable for edge cases."
-        case .critical: return "Major fairness issue - some players get significantly more time."
-        }
-    }
-}
-
-private struct BalanceBadge: View {
-    let status: BalanceStatus
-    let imbalance: Int
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: statusIcon)
-                .font(.caption)
-            Text(status.label)
-                .font(.caption)
-                .fontWeight(.semibold)
-        }
-        .foregroundStyle(.white)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .background(status.color)
-        .cornerRadius(6)
-    }
-
-    private var statusIcon: String {
-        switch status {
-        case .fair: return "checkmark.circle.fill"
-        case .warning: return "exclamationmark.circle.fill"
-        case .critical: return "xmark.circle.fill"
-        }
-    }
 }
 
 #Preview("Game Editor Form - Advanced Settings") {
