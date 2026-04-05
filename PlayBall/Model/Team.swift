@@ -108,7 +108,8 @@ class Team: Identifiable, Codable {
         isActive: Bool = true,
         updatedAt: Date = Date(),
         shareCode: String? = nil,
-        trainingShareCode: String? = nil
+        trainingShareCode: String? = nil,
+        trackCaptains: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -123,6 +124,7 @@ class Team: Identifiable, Codable {
         self.updatedAt = updatedAt
         self.shareCode = shareCode
         self.trainingShareCode = trainingShareCode
+        self.trackCaptains = trackCaptains
     }
 
     func addPlayer(_ player: Player) {
