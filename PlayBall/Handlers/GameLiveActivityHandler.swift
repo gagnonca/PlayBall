@@ -108,9 +108,17 @@ final class GameLiveActivityHandler {
         )
         let content = ActivityContent(state: state, staleDate: nil)
 
+        // Nil out immediately so isActive flips synchronously
+        let captured = liveActivity
+        liveActivity = nil
+
         Task {
-            await liveActivity?.end(content, dismissalPolicy: .immediate)
-            liveActivity = nil
+            await captured?.end(content, dismissalPolicy: .immediate)
+            // Belt-and-suspenders: end any orphaned activities in case the
+            // stored reference was stale or the task raced with deallocation
+            for orphan in Activity<PlayBallWidgetLiveActivityAttributes>.activities {
+                await orphan.end(nil, dismissalPolicy: .immediate)
+            }
         }
     }
 }
