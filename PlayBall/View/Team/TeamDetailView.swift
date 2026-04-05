@@ -64,6 +64,7 @@ struct TeamDetailView: View {
 
     private var isActivelySyncing: Bool { coach.isSyncing && hasShareCode }
 
+
     /// Binding<UUID> for TabView selection, derived from optional selectedTeamID
     private var selectionBinding: Binding<UUID> {
         Binding(
@@ -98,7 +99,7 @@ struct TeamDetailView: View {
                         team: selectedTeam,
                         isDismissed: trainingDismissedBinding
                     )
-                    RosterSection(players: selectedTeam.players)
+                    RosterSection(team: selectedTeam)
                 }
                 .id(effectiveSelectedTeamID)
                 .animation(.easeInOut(duration: 0.2), value: effectiveSelectedTeamID)
@@ -141,17 +142,35 @@ struct TeamDetailView: View {
                         showingEditTeam = true
                     }
 
-                    if !isTrainingLinked {
-                        Section {
+                    Section {
+                        if !isTrainingLinked {
                             Button {
                                 trainingDismissedBinding.wrappedValue = false
                             } label: {
                                 Label("Link Training Sessions", systemImage: "link")
                             }
+                        } else {
+                            Button {
+                                selectedTeam.trainingShareCode = nil
+                                trainingDismissedBinding.wrappedValue = false
+                                Coach.shared.updateTeam(selectedTeam)
+                            } label: {
+                                Label("Unlink Training Sessions", systemImage: "link")
+                            }
                         }
                     }
 
                     Section {
+                        Button {
+                            selectedTeam.trackCaptains.toggle()
+                            Coach.shared.updateTeam(selectedTeam)
+                        } label: {
+                            Label(
+                                selectedTeam.trackCaptains ? "Disable Captains" : "Enable Captains",
+                                systemImage: selectedTeam.trackCaptains ? "star.fill" : "star"
+                            )
+                        }
+
                         Button {
                             selectedTeam.isActive.toggle()
                             Coach.shared.updateTeam(selectedTeam)
@@ -296,7 +315,7 @@ struct ImprovedGamesSection: View {
                                 GameDayViewWrapper(gameID: game.id, team: $team)
                             }
                         } label: {
-                            GameRowCard(game: game, isPast: false)
+                            GameRowCard(game: game, isPast: false, trackCaptains: team.trackCaptains)
                         }
                         .buttonStyle(.plain)
                     }
@@ -329,7 +348,7 @@ struct ImprovedGamesSection: View {
                                     GameDayViewWrapper(gameID: game.id, team: $team)
                                 }
                             } label: {
-                                GameRowCard(game: game, isPast: true)
+                                GameRowCard(game: game, isPast: true, trackCaptains: team.trackCaptains)
                             }
                             .buttonStyle(.plain)
                         }
@@ -345,6 +364,7 @@ struct ImprovedGamesSection: View {
 struct GameRowCard: View {
     let game: Game
     let isPast: Bool
+    let trackCaptains: Bool
 
     @Environment(\.teamTheme) private var theme
 
@@ -421,6 +441,19 @@ struct GameRowCard: View {
 
             Spacer()
 
+            if trackCaptains, let captainID = game.captainID, let captain = game.availablePlayers.first(where: { $0.id == captainID }) {
+                VStack(spacing: 2) {
+                    Image(systemName: "star.fill")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                    Text(captain.name)
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                        .lineLimit(1)
+                }
+                .frame(width: 50)
+            }
+
             Image(systemName: "chevron.right")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.primary.opacity(0.3))
@@ -462,20 +495,73 @@ struct GameRowCard: View {
 // MARK: - Roster Section
 
 struct RosterSection: View {
-    var players: [Player]
+    let team: Team
+
+    private var playerStats: [UUID: (gamesPlayed: Int, wasCaptain: Bool)] {
+        var stats: [UUID: (gamesPlayed: Int, wasCaptain: Bool)] = [:]
+        let pastGames = team.games.filter { $0.date < Date() }
+        let currentIDs = Set(team.players.map { $0.id })
+
+        for player in team.players {
+            stats[player.id] = (gamesPlayed: 0, wasCaptain: false)
+        }
+
+        for game in pastGames {
+            let eligible = game.availablePlayers.filter { currentIDs.contains($0.id) }
+            for player in eligible {
+                var current = stats[player.id] ?? (0, false)
+                current.gamesPlayed += 1
+                if game.captainID == player.id {
+                    current.wasCaptain = true
+                }
+                stats[player.id] = current
+            }
+        }
+
+        return stats
+    }
 
     var body: some View {
         GlassCard(
             title: "Roster",
             sfSymbol: "person.3.fill"
         ) {
-            VStack {
-                if players.isEmpty {
+            Group {
+                if team.players.isEmpty {
                     Text("No players yet.")
                         .foregroundStyle(.primary.opacity(0.7))
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
-                    FlowLayout(items: players.sortedByName, spacing: 8) { player in
-                        PlayerPill(name: player.name, tint: player.tint, size: .medium)
+                    VStack(spacing: 8) {
+                        ForEach(team.players.sortedByName, id: \.id) { player in
+                            let stats = playerStats[player.id] ?? (0, false)
+                            HStack(spacing: 12) {
+                                HStack(spacing: 6) {
+                                    Text(player.name)
+                                        .font(.body.weight(.semibold))
+                                        .foregroundStyle(player.tint)
+                                    if stats.wasCaptain {
+                                        Image(systemName: "star.fill")
+                                            .font(.subheadline)
+                                            .foregroundStyle(.orange)
+                                    }
+                                }
+
+                                Spacer()
+
+                                Text("\(stats.gamesPlayed) Games")
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(.primary)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
+                                    .background(Color.gray.opacity(0.2))
+                                    .cornerRadius(6)
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 10)
+                            .background(Color.gray.opacity(0.08))
+                            .cornerRadius(8)
+                        }
                     }
                 }
             }
