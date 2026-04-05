@@ -125,7 +125,6 @@ struct GameDayView: View {
         }
         .alert("Delete Game?", isPresented: $showingDeleteConfirmation) {
             Button("Delete", role: .destructive) {
-                session.endLiveActivity()
                 shouldDeleteGame = true
                 dismiss()
             }
@@ -143,10 +142,10 @@ struct GameDayView: View {
             session.togglePlayPause()
         }
         .onDisappear {
+            session.endLiveActivity()
+            session.endBackgroundTask()
             if shouldDeleteGame {
-                session.endLiveActivity()
                 session.team.removeGame(session.game)
-                Coach.shared.updateTeam(session.team)
             }
         }
     }
